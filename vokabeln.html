@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vokabeltrainer Englisch</title>
+  <style>
+    :root {
+      --bg: #e8f0f7;
+      --ink: #1a3a5c;
+      --ink-soft: #4a6680;
+      --blue: #004b87;
+      --gold: #f1c40f;
+      --paper: #fffdf6;
+      --rule: #cfe0ef;
+      --margin: #e0736b;
+      --good: #2e8b57;
+      --bad: #c0392b;
+      --line: #c9d8e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+    a.back { color: var(--ink-soft); text-decoration: none; font-size: .95rem; }
+    a.back:hover { text-decoration: underline; }
+    header h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: .4rem 0 .2rem; }
+    header p { margin: 0 0 1.2rem; color: var(--ink-soft); }
+
+    .panel { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(26,58,92,.12); margin-bottom: 16px; }
+    .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 6px; font-weight: 600; }
+    .row { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 12px; }
+
+    .decks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .deck {
+      border: 2px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .92rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .deck small { color: var(--ink-soft); font-size: .78rem; }
+    .deck:hover { border-color: var(--blue); }
+    .deck[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .deck[aria-pressed="true"] small { color: #cfe0ef; }
+
+    .seg { display: inline-flex; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .seg button { border: 0; background: #fff; color: var(--ink); font: inherit; font-size: .9rem; padding: 6px 12px; cursor: pointer; }
+    .seg button + button { border-left: 2px solid var(--line); }
+    .seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+    .seg button:disabled { opacity: .45; cursor: not-allowed; }
+    .hint { font-size: .82rem; color: var(--ink-soft); margin-top: 4px; }
+
+    .deck-desc { margin: 10px 0 0; font-size: .9rem; color: var(--ink-soft); }
+
+    .progress { display: flex; align-items: center; gap: 10px; font-size: .88rem; color: var(--ink-soft); margin-bottom: 10px; }
+    .bar { flex: 1; height: 8px; background: #d5e2ee; border-radius: 99px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .3s; }
+
+    /* Karteikarte */
+    .stage { perspective: 1400px; }
+    .card { position: relative; height: 340px; cursor: pointer; outline: none; }
+    .card:focus-visible .face { box-shadow: 0 0 0 3px var(--gold), 0 6px 18px rgba(26,58,92,.18); }
+    .card-inner { position: absolute; inset: 0; transition: transform .55s cubic-bezier(.3,.7,.3,1); transform-style: preserve-3d; }
+    .card.flipped .card-inner { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 10px; padding: 46px 24px 20px 52px;
+      background:
+        linear-gradient(90deg, transparent 38px, var(--margin) 38px, var(--margin) 40px, transparent 40px),
+        repeating-linear-gradient(var(--paper) 0 31px, var(--rule) 31px 32px);
+      background-color: var(--paper);
+      box-shadow: 0 2px 0 #e9e1c8, 0 6px 18px rgba(26,58,92,.18);
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      overflow-y: auto;
+    }
+    .face::before { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 2px; background: var(--margin); opacity: .7; }
+    .face .tag { position: absolute; top: 7px; left: 52px; right: 16px; font-size: .78rem; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 8px; }
+    .back { transform: rotateY(180deg); justify-content: flex-start; }
+    .word { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 700; margin: 0; line-height: 1.2; }
+    .flip-hint { margin-top: 18px; font-size: .85rem; color: var(--ink-soft); }
+    .answer-word { font-family: Georgia, serif; font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 700; margin: 0 0 2px; }
+    .ipa { font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif; color: var(--ink-soft); font-size: .95rem; }
+    .details { margin-top: 10px; font-size: .95rem; width: 100%; }
+    .details p { margin: 0 0 6px; }
+    .variant { display: inline-block; background: #eef4fa; border-radius: 6px; padding: 2px 8px; }
+    .ex { font-style: italic; }
+    .note { color: var(--ink-soft); font-size: .88rem; }
+    .speak {
+      border: 0; background: var(--gold); color: var(--ink); border-radius: 999px;
+      width: 34px; height: 34px; font-size: 1rem; cursor: pointer; flex: none; margin: 0 6px;
+      vertical-align: middle;
+    }
+    .speak:hover { filter: brightness(.95); }
+    .word-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    .actions button {
+      flex: 1; border: 0; border-radius: 10px; padding: 12px; font: inherit; font-weight: 600; cursor: pointer; font-size: 1rem;
+    }
+    .btn-again { background: #fbe3e0; color: var(--bad); }
+    .btn-know { background: #dff2e6; color: var(--good); }
+    .btn-flip, .btn-primary { background: var(--ink); color: #fff; }
+    .actions .btn-ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+    .keys { text-align: center; font-size: .8rem; color: var(--ink-soft); margin-top: 8px; }
+    kbd { background: #fff; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: .78rem; }
+
+    /* Quiz */
+    .quiz-card { background: var(--paper); border-radius: 10px; padding: 18px 20px; box-shadow: 0 6px 18px rgba(26,58,92,.15); }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .opt {
+      border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px;
+      padding: 12px; font: inherit; text-align: left; cursor: pointer; min-height: 54px;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--blue); }
+    .opt b { color: var(--ink-soft); margin-right: 6px; font-weight: 600; }
+    .opt.right { border-color: var(--good); background: #dff2e6; }
+    .opt.wrong { border-color: var(--bad); background: #fbe3e0; }
+    .opt:disabled { cursor: default; color: var(--ink); }
+    .feedback { margin-top: 12px; font-size: .95rem; }
+
+    .done { text-align: center; padding: 26px 16px; }
+    .done .big { font-size: 3rem; margin: 0; }
+    .done .actions { max-width: 420px; margin: 16px auto 0; }
+
+    .boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 4px; }
+    .box { background: #eef4fa; border-radius: 8px; padding: 6px 4px; text-align: center; font-size: .78rem; color: var(--ink-soft); }
+    .box strong { display: block; font-size: 1.1rem; color: var(--ink); }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .link-btn { background: none; border: 0; color: var(--bad); font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline; padding: 0; }
+
+    @media (max-width: 520px) {
+      .options { grid-template-columns: 1fr; }
+      .card { height: 400px; }
+      .face { padding-right: 16px; }
+      .keys { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Zur Testseite</a>
+    <h1>🇬🇧 Vokabeltrainer Englisch</h1>
+    <p>Karteikarten für die Grundlagen – wahlweise in Oxford-Englisch oder amerikanisch, dazu Cockney- und Aussie-Slang.</p>
+  </header>
+
+  <section class="panel" aria-label="Einstellungen">
+    <p class="label">Stapel</p>
+    <div class="decks" id="decks"></div>
+    <p class="deck-desc" id="deckDesc"></p>
+
+    <div class="row">
+      <div>
+        <p class="label">Sprachvariante</p>
+        <div class="seg" id="variantSeg">
+          <button data-v="gb">🇬🇧 Oxford</button>
+          <button data-v="us">🇺🇸 American</button>
+        </div>
+        <div class="hint" id="variantHint"></div>
+      </div>
+      <div>
+        <p class="label">Richtung</p>
+        <div class="seg" id="dirSeg">
+          <button data-d="de-en">Deutsch → Englisch</button>
+          <button data-d="en-de">Englisch → Deutsch</button>
+        </div>
+      </div>
+      <div>
+        <p class="label">Modus</p>
+        <div class="seg" id="modeSeg">
+          <button data-m="cards">Karteikarten</button>
+          <button data-m="quiz">Quiz</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="progress">
+      <span id="progressText"></span>
+      <div class="bar"><i id="progressBar"></i></div>
+      <span id="scoreText"></span>
+    </div>
+    <div id="area"></div>
+  </main>
+
+  <section class="panel" style="margin-top:18px" aria-label="Lernfortschritt">
+    <p class="label">Lernfortschritt in diesem Stapel (Karteikasten)</p>
+    <div class="boxes" id="boxes"></div>
+    <div class="footer-row">
+      <span class="hint">Gewusste Karten wandern ein Fach weiter, falsche zurück in Fach 1. Niedrige Fächer kommen zuerst dran. Ab Fach 3 gilt eine Karte als gelernt.</span>
+      <button class="link-btn" id="resetBtn">Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- Vokabeln ----------
+   de: Deutsch, gb: britisch/Oxford (Standard), us: amerikanisch (nur wenn anders),
+   ipaGB/ipaUS: Lautschrift, ex: Beispielsatz, note: Hinweis, means: Bedeutung (Slang) */
+const DECKS = [
+  { id: 'basics', icon: '👋', name: 'Begrüßung & Floskeln', desc: 'Die wichtigsten Sätze für den Alltag.', cards: [
+    { de: 'Hallo', gb: 'hello', ex: 'Hello, nice to see you!' },
+    { de: 'Guten Morgen', gb: 'good morning' },
+    { de: 'Guten Abend', gb: 'good evening', note: '„Good night“ sagt man nur zum Abschied bzw. vor dem Schlafengehen.' },
+    { de: 'Auf Wiedersehen', gb: 'goodbye', note: 'Locker in Großbritannien: „cheers“ oder „ta-ra“ (Nordengland).' },
+    { de: 'Bis später', gb: 'see you later' },
+    { de: 'Bitte (wenn man etwas möchte)', gb: 'please', ex: 'A cup of tea, please.' },
+    { de: 'Danke', gb: 'thank you', note: 'Briten sagen oft einfach „cheers“ oder „ta“.' },
+    { de: 'Gern geschehen', gb: 'you’re welcome', note: 'In UK auch „no worries“ oder „not at all“.' },
+    { de: 'Entschuldigung (um Aufmerksamkeit bitten)', gb: 'excuse me' },
+    { de: 'Es tut mir leid', gb: 'I’m sorry', note: 'Briten entschuldigen sich gefühlt für alles – sogar, wenn man ihnen auf den Fuß tritt.' },
+    { de: 'Wie geht es dir?', gb: 'how are you?', note: 'Typisch britisch: „You alright?“ – Antwort: „Yeah, fine, you?“' },
+    { de: 'Mir geht es gut', gb: 'I’m fine, thanks' },
+    { de: 'Ich heiße …', gb: 'my name is …' },
+    { de: 'Freut mich', gb: 'nice to meet you' },
+    { de: 'Ich verstehe nicht', gb: 'I don’t understand' },
+    { de: 'Kannst du das bitte wiederholen?', gb: 'could you say that again, please?', note: 'Höflich britisch: „Sorry?“ oder „Pardon?“' }
+  ]},
+  { id: 'numbers', icon: '🔢', name: 'Zahlen & Zeit', desc: 'Zahlen, Wochentage und Uhrzeiten.', cards: [
+    { de: 'eins', gb: 'one' },
+    { de: 'drei', gb: 'three', note: 'Das „th“: Zungenspitze leicht zwischen die Zähne.' },
+    { de: 'zwölf', gb: 'twelve' },
+    { de: 'zwanzig', gb: 'twenty' },
+    { de: 'hundert', gb: 'a hundred' },
+    { de: 'tausend', gb: 'a thousand' },
+    { de: 'Montag', gb: 'Monday', note: 'Wochentage schreibt man im Englischen immer groß.' },
+    { de: 'am Wochenende', gb: 'at the weekend', us: 'on the weekend' },
+    { de: 'heute', gb: 'today' },
+    { de: 'morgen', gb: 'tomorrow' },
+    { de: 'gestern', gb: 'yesterday' },
+    { de: 'Herbst', gb: 'autumn', us: 'fall' },
+    { de: 'Viertel nach drei', gb: 'quarter past three', us: 'quarter after three' },
+    { de: 'halb vier (3:30)', gb: 'half past three', note: 'Achtung Falle: „half four“ heißt in UK 4:30, nicht 3:30!' },
+    { de: 'Datum: 23. November', gb: 'the 23rd of November', us: 'November 23rd', note: 'Als Zahl: UK 23/11, USA 11/23.' }
+  ]},
+  { id: 'food', icon: '🍎', name: 'Essen & Trinken', desc: 'Im Café, Restaurant und Supermarkt.', cards: [
+    { de: 'Wasser', gb: 'water', ipaGB: '/ˈwɔːtə/', ipaUS: '/ˈwɑːtɚ/' },
+    { de: 'Brot', gb: 'bread' },
+    { de: 'Frühstück', gb: 'breakfast', note: 'Ein „full English breakfast“ hat Eier, Speck, Würstchen, Bohnen und Toast.' },
+    { de: 'Mittagessen', gb: 'lunch' },
+    { de: 'Abendessen', gb: 'dinner', note: 'In Nordengland heißt das Abendessen oft „tea“.' },
+    { de: 'Pommes', gb: 'chips', us: '(French) fries', ex: 'Fish and chips, please!' },
+    { de: 'Kartoffelchips', gb: 'crisps', us: 'chips', note: 'Verwechslungsgefahr zwischen UK und USA!' },
+    { de: 'Keks', gb: 'biscuit', us: 'cookie', note: 'In den USA ist „biscuit“ ein herzhaftes Brötchen.' },
+    { de: 'Süßigkeiten', gb: 'sweets', us: 'candy' },
+    { de: 'Rechnung (im Restaurant)', gb: 'the bill', us: 'the check', ex: 'Could we have the bill, please?' },
+    { de: 'Vorspeise', gb: 'starter', us: 'appetizer' },
+    { de: 'Nachtisch', gb: 'pudding', us: 'dessert', note: 'In UK sagt man auch „dessert“; „pud“ ist umgangssprachlich.' },
+    { de: 'Aubergine', gb: 'aubergine', us: 'eggplant' },
+    { de: 'Zucchini', gb: 'courgette', us: 'zucchini' },
+    { de: 'Tasse Tee', gb: 'a cup of tea', note: 'Umgangssprachlich in UK: „a cuppa“.' }
+  ]},
+  { id: 'home', icon: '🏠', name: 'Alltag & Wohnen', desc: 'Zuhause, Kleidung und Freizeit.', cards: [
+    { de: 'Wohnung', gb: 'flat', us: 'apartment' },
+    { de: 'Aufzug', gb: 'lift', us: 'elevator' },
+    { de: 'Erdgeschoss', gb: 'ground floor', us: 'first floor', note: 'Der britische „first floor“ ist der erste Stock – der amerikanische das Erdgeschoss!' },
+    { de: 'Müll', gb: 'rubbish', us: 'garbage / trash' },
+    { de: 'Mülleimer', gb: 'bin', us: 'trash can' },
+    { de: 'Hose', gb: 'trousers', us: 'pants', note: 'Vorsicht: In UK sind „pants“ die Unterhose!' },
+    { de: 'Handy', gb: 'mobile (phone)', us: 'cell phone', note: '„Handy“ ist im Englischen ein Adjektiv: praktisch.' },
+    { de: 'Wasserhahn', gb: 'tap', us: 'faucet' },
+    { de: 'Taschenlampe', gb: 'torch', us: 'flashlight' },
+    { de: 'Urlaub', gb: 'holiday', us: 'vacation' },
+    { de: 'Schlange stehen', gb: 'to queue', us: 'to stand in line', note: 'Schlange stehen ist in UK fast ein Nationalsport.' },
+    { de: 'Fußball', gb: 'football', us: 'soccer' },
+    { de: 'Mathe', gb: 'maths', us: 'math' },
+    { de: 'Kinofilm', gb: 'film', us: 'movie' },
+    { de: 'Freund/Kumpel', gb: 'mate', us: 'buddy' }
+  ]},
+  { id: 'travel', icon: '🚇', name: 'Unterwegs', desc: 'Verkehr, Wege und Tickets.', cards: [
+    { de: 'Bürgersteig', gb: 'pavement', us: 'sidewalk' },
+    { de: 'U-Bahn', gb: 'the Underground', us: 'the subway', note: 'Die Londoner U-Bahn heißt liebevoll „the Tube“. „Mind the gap!“' },
+    { de: 'Tankstelle', gb: 'petrol station', us: 'gas station' },
+    { de: 'Lastwagen', gb: 'lorry', us: 'truck' },
+    { de: 'Kofferraum', gb: 'boot', us: 'trunk' },
+    { de: 'Motorhaube', gb: 'bonnet', us: 'hood' },
+    { de: 'Autobahn', gb: 'motorway', us: 'highway / freeway' },
+    { de: 'Hin- und Rückfahrkarte', gb: 'return ticket', us: 'round-trip ticket' },
+    { de: 'einfache Fahrt', gb: 'single (ticket)', us: 'one-way (ticket)' },
+    { de: 'Zebrastreifen', gb: 'zebra crossing', us: 'crosswalk' },
+    { de: 'Bahnhof', gb: 'railway station', us: 'train station' },
+    { de: 'Wo ist …?', gb: 'where is …?', ex: 'Excuse me, where is the station?' },
+    { de: 'links / rechts', gb: 'left / right' },
+    { de: 'geradeaus', gb: 'straight on', us: 'straight ahead' }
+  ]},
+  { id: 'spelling', icon: '✍️', name: 'Schreibweise UK/US', desc: 'Gleiches Wort, andere Schreibung – schalte oben zwischen Oxford und American um.', cards: [
+    { de: 'Farbe', gb: 'colour', us: 'color' },
+    { de: 'Nachbar', gb: 'neighbour', us: 'neighbor' },
+    { de: 'Zentrum', gb: 'centre', us: 'center' },
+    { de: 'Theater', gb: 'theatre', us: 'theater' },
+    { de: 'Meter', gb: 'metre', us: 'meter' },
+    { de: 'organisieren', gb: 'organise', us: 'organize', note: 'Oxford University Press nutzt übrigens „-ize“ („Oxford spelling“), die meisten Briten „-ise“.' },
+    { de: 'grau', gb: 'grey', us: 'gray' },
+    { de: 'reisend (Verlaufsform)', gb: 'travelling', us: 'traveling' },
+    { de: 'Verteidigung', gb: 'defence', us: 'defense' },
+    { de: 'Katalog', gb: 'catalogue', us: 'catalog' },
+    { de: 'Reifen', gb: 'tyre', us: 'tire' },
+    { de: 'Fernsehsendung', gb: 'programme', us: 'program' }
+  ]},
+  { id: 'sound', icon: '🗣️', name: 'Aussprache Oxford vs. US', desc: 'Gleiches Wort, anders gesprochen – mit Lautschrift und 🔊 für beide Varianten.', cards: [
+    { de: 'Tomate', gb: 'tomato', ipaGB: '/təˈmɑːtəʊ/', ipaUS: '/təˈmeɪtoʊ/' },
+    { de: 'Zeitplan', gb: 'schedule', ipaGB: '/ˈʃedjuːl/', ipaUS: '/ˈskedʒuːl/' },
+    { de: 'kann nicht', gb: 'can’t', ipaGB: '/kɑːnt/', ipaUS: '/kænt/' },
+    { de: 'Garage', gb: 'garage', ipaGB: '/ˈɡærɑːʒ/', ipaUS: '/ɡəˈrɑːʒ/' },
+    { de: 'Vitamin', gb: 'vitamin', ipaGB: '/ˈvɪtəmɪn/', ipaUS: '/ˈvaɪtəmɪn/' },
+    { de: 'Joghurt', gb: 'yoghurt', us: 'yogurt', ipaGB: '/ˈjɒɡət/', ipaUS: '/ˈjoʊɡɚt/' },
+    { de: 'Aluminium', gb: 'aluminium', us: 'aluminum', ipaGB: '/ˌæljəˈmɪniəm/', ipaUS: '/əˈluːmɪnəm/' },
+    { de: 'Basilikum', gb: 'basil', ipaGB: '/ˈbæzəl/', ipaUS: '/ˈbeɪzəl/' },
+    { de: 'Leutnant', gb: 'lieutenant', ipaGB: '/lefˈtenənt/', ipaUS: '/luːˈtenənt/' },
+    { de: 'Auto', gb: 'car', ipaGB: '/kɑː/', ipaUS: '/kɑːr/', note: 'Oxford-Englisch verschluckt das „r“ am Wortende, Amerikaner sprechen es.' }
+  ]},
+  { id: 'cockney', icon: '🎩', name: 'Cockney Rhyming Slang', slang: 'Cockney', voice: 'en-GB',
+    desc: 'Londoner East-End-Slang: Man ersetzt ein Wort durch einen Reim – und lässt den Reim dann oft weg. „Stairs“ → „apples and pears“ → „apples“.', cards: [
+    { de: 'Treppe', gb: 'apples and pears', means: 'stairs', ex: 'Get up them apples!' },
+    { de: 'Telefon', gb: 'dog and bone', means: 'phone', ex: 'Get on the dog and bone.' },
+    { de: 'Ehefrau', gb: 'trouble and strife', means: 'wife' },
+    { de: 'Kopf / Verstand', gb: 'loaf of bread', means: 'head', ex: 'Use your loaf!' },
+    { de: 'Blick', gb: 'butcher’s hook', means: 'look', ex: 'Have a butcher’s at this.' },
+    { de: 'Tee', gb: 'Rosie Lee', means: 'tea', ex: 'Fancy a cup of Rosie?' },
+    { de: 'Lügen', gb: 'porky pies', means: 'lies', ex: 'Stop telling porkies!' },
+    { de: 'Kumpel', gb: 'china plate', means: 'mate', ex: 'Alright, me old china?' },
+    { de: 'Füße', gb: 'plates of meat', means: 'feet', ex: 'My plates are killing me.' },
+    { de: 'Haare', gb: 'Barnet Fair', means: 'hair', ex: 'Nice barnet!' },
+    { de: 'Anzug', gb: 'whistle and flute', means: 'suit', ex: 'Lovely whistle, mate.' },
+    { de: 'Geld', gb: 'bread and honey', means: 'money', ex: 'I’m out of bread.' },
+    { de: 'Straße', gb: 'frog and toad', means: 'road' },
+    { de: 'glauben', gb: 'Adam and Eve', means: 'believe', ex: 'Would you Adam and Eve it?' },
+    { de: 'Gesicht', gb: 'boat race', means: 'face' },
+    { de: 'Augen', gb: 'mince pies', means: 'eyes' },
+    { de: 'Hut', gb: 'titfer', means: 'hat', note: 'Von „tit for tat“.' },
+    { de: 'Flasche Wasser (Cockney gesprochen)', gb: 'bo’le o’ wa’er', means: 'bottle of water', note: 'Typisch Cockney: das „t“ wird verschluckt (Glottisschlag), das „h“ am Wortanfang auch: „’ello“.' }
+  ]},
+  { id: 'aussie', icon: '🦘', name: 'Aussie Slang', slang: 'Aussie', voice: 'en-AU',
+    desc: 'Bonus: Australier kürzen fast alles ab und hängen ein „-o“ oder „-ie“ dran.', cards: [
+    { de: 'Hallo', gb: 'G’day', means: 'hello', ex: 'G’day, mate!' },
+    { de: 'Nachmittag', gb: 'arvo', means: 'afternoon', ex: 'See you this arvo.' },
+    { de: 'Frühstück', gb: 'brekkie', means: 'breakfast' },
+    { de: 'Grillen / Grill', gb: 'barbie', means: 'barbecue', ex: 'Throw another snag on the barbie.' },
+    { de: 'Würstchen', gb: 'snag', means: 'sausage' },
+    { de: 'Sonnenbrille', gb: 'sunnies', means: 'sunglasses' },
+    { de: 'Tankstelle', gb: 'servo', means: 'petrol station' },
+    { de: 'Schnapsladen', gb: 'bottle-o', means: 'liquor store / off-licence' },
+    { de: 'Flip-Flops', gb: 'thongs', means: 'flip-flops', note: 'Nicht verwechseln – anderswo ist „thong“ ein Tanga!' },
+    { de: 'Kein Problem', gb: 'no worries', means: 'no problem' },
+    { de: 'echt / ehrlich', gb: 'fair dinkum', means: 'genuine, true' }
+  ]}
+];
+
+/* ---------- Zustand ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const prefs = store.get('vt-prefs', {}) || {};
+const state = {
+  deckId: DECKS.some(d => d.id === prefs.deckId) ? prefs.deckId : 'basics',
+  variant: prefs.variant === 'us' ? 'us' : 'gb',
+  dir: prefs.dir === 'en-de' ? 'en-de' : 'de-en',
+  mode: prefs.mode === 'quiz' ? 'quiz' : 'cards',
+  queue: [], pos: 0, flipped: false, answered: false, right: 0, wrong: 0, total: 0,
+  options: null, optionsFor: null, picked: null
+};
+let boxes = store.get('vt-boxes', {}) || {};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const deck = () => DECKS.find(d => d.id === state.deckId);
+const keyOf = (d, c) => d.id + '|' + c.de;
+const boxOf = (d, c) => boxes[keyOf(d, c)] || 0;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function savePrefs() { store.set('vt-prefs', { deckId: state.deckId, variant: state.variant, dir: state.dir, mode: state.mode }); }
+
+/* Englische Form je nach gewählter Variante */
+function english(c, d = deck()) { return (!d.slang && state.variant === 'us' && c.us) ? c.us : c.gb; }
+function otherVariant(c, d = deck()) {
+  if (d.slang || !c.us || c.us === c.gb) return null;
+  return state.variant === 'us' ? { flag: '🇬🇧', name: 'Oxford', text: c.gb } : { flag: '🇺🇸', name: 'USA', text: c.us };
+}
+function voiceLang(d = deck()) { return d.voice || (state.variant === 'us' ? 'en-US' : 'en-GB'); }
+const promptOf = c => state.dir === 'de-en' ? c.de : english(c);
+const solutionOf = c => state.dir === 'de-en' ? english(c) : c.de;
+
+/* ---------- Sprachausgabe ---------- */
+const canSpeak = 'speechSynthesis' in window;
+function speak(text, lang) {
+  if (!canSpeak) return;
+  const clean = text.split(' / ')[0].replace(/\(.*?\)|…/g, '').replace(/’/g, "'").trim();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = lang; u.rate = 0.9;
+  const voices = speechSynthesis.getVoices();
+  const v = voices.find(v => v.lang.replace('_', '-') === lang) || voices.find(v => v.lang.startsWith('en'));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+if (canSpeak) speechSynthesis.getVoices();
+function speakBtn(text, lang, label = 'Vorlesen') {
+  if (!canSpeak) return '';
+  return `<button class="speak" type="button" data-say="${esc(text)}" data-lang="${esc(lang)}" aria-label="${esc(label)}" title="${esc(label)}">🔊</button>`;
+}
+
+/* ---------- Session ---------- */
+function startSession() {
+  const d = deck();
+  state.queue = shuffle(d.cards.slice()).sort((a, b) => boxOf(d, a) - boxOf(d, b));
+  state.pos = 0; state.right = 0; state.wrong = 0; state.total = state.queue.length;
+  resetCardState();
+  render();
+}
+function resetCardState() { state.flipped = false; state.answered = false; state.options = null; state.optionsFor = null; state.picked = null; }
+
+function grade(known) {
+  const d = deck(), c = state.queue[state.pos], k = keyOf(d, c);
+  if (known) { boxes[k] = Math.min(5, (boxes[k] || 0) + 1); state.right++; }
+  else { boxes[k] = 1; state.wrong++; state.queue.push(c); }
+  store.set('vt-boxes', boxes);
+}
+function next() { state.pos++; resetCardState(); render(); }
+
+/* ---------- Rendering ---------- */
+function renderControls() {
+  const d = deck();
+  $('decks').innerHTML = DECKS.map(x => {
+    const learned = x.cards.filter(c => boxOf(x, c) >= 3).length;
+    return `<button class="deck" data-deck="${x.id}" aria-pressed="${x.id === d.id}">${x.icon} ${esc(x.name)} <small>${learned}/${x.cards.length}</small></button>`;
+  }).join('');
+  $('deckDesc').textContent = d.desc;
+  document.querySelectorAll('#variantSeg button').forEach(b => {
+    b.setAttribute('aria-pressed', !d.slang && b.dataset.v === state.variant);
+    b.disabled = !!d.slang;
+  });
+  $('variantHint').textContent = d.slang ? `Dieser Stapel ist ${d.slang}-Slang.` : '';
+  document.querySelectorAll('#dirSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === state.dir));
+  document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === state.mode));
+
+  const counts = [0, 0, 0, 0, 0, 0];
+  d.cards.forEach(c => counts[boxOf(d, c)]++);
+  $('boxes').innerHTML = counts.map((n, i) => `<div class="box"><strong>${n}</strong>${i === 0 ? 'neu' : 'Fach ' + i}</div>`).join('');
+}
+
+function detailsHTML(c) {
+  const d = deck(), en = english(c), lang = voiceLang();
+  const parts = [];
+  if (state.dir === 'en-de' && state.mode === 'cards') parts.push(`<p class="word-line"><span>${esc(en)}</span>${speakBtn(en, lang)}</p>`);
+  if (c.means) parts.push(`<p>Bedeutet: <b>${esc(c.means)}</b></p>`);
+  if (!d.slang && (c.ipaGB || c.ipaUS)) {
+    parts.push(`<p class="ipa">🇬🇧 ${esc(c.ipaGB)}${speakBtn(c.gb, 'en-GB', 'Oxford-Aussprache')} 🇺🇸 ${esc(c.ipaUS)}${speakBtn(c.us || c.gb, 'en-US', 'US-Aussprache')}</p>`);
+  }
+  const o = otherVariant(c);
+  if (o) parts.push(`<p><span class="variant">${o.flag} ${o.name}: <b>${esc(o.text)}</b></span></p>`);
+  if (c.ex) parts.push(`<p class="ex">„${esc(c.ex)}“ ${speakBtn(c.ex, lang, 'Beispielsatz vorlesen')}</p>`);
+  if (c.note) parts.push(`<p class="note">💡 ${esc(c.note)}</p>`);
+  return parts.join('');
+}
+
+function frontLabel() {
+  const d = deck();
+  if (state.dir === 'en-de') return d.slang ? `${d.slang} → Deutsch` : 'Was heißt das auf Deutsch?';
+  if (d.slang) return `Wie sagt man das auf ${d.slang}?`;
+  return state.variant === 'us' ? 'Auf Amerikanisch?' : 'Auf Englisch (Oxford)?';
+}
+
+function renderProgress() {
+  const n = state.queue.length, done = Math.min(state.pos, n);
+  $('progressText').textContent = state.pos < n ? `Karte ${state.pos + 1} / ${n}` : 'Fertig';
+  $('progressBar').style.width = (n ? done / n * 100 : 0) + '%';
+  $('scoreText').textContent = `✓ ${state.right}  ✗ ${state.wrong}`;
+}
+
+function cardActionsHTML() {
+  return state.flipped
+    ? '<button class="btn-again" data-act="again">✗ Nochmal</button><button class="btn-know" data-act="know">✓ Gewusst</button>'
+    : '<button class="btn-flip" data-act="flip">Umdrehen</button>';
+}
+
+function render() {
+  renderControls();
+  renderProgress();
+  const area = $('area');
+  if (state.pos >= state.queue.length) return renderDone(area);
+  const c = state.queue[state.pos];
+  if (state.mode === 'quiz') return renderQuiz(area, c);
+
+  const front = promptOf(c), back = solutionOf(c), d = deck();
+  const frontSpeak = state.dir === 'en-de' ? speakBtn(front, voiceLang()) : '';
+  const backSpeak = state.dir === 'de-en' ? speakBtn(back, voiceLang()) : '';
+  const fach = boxOf(d, c);
+  area.innerHTML = `
+    <div class="stage">
+      <div class="card ${state.flipped ? 'flipped' : ''}" id="card" tabindex="0" role="button" aria-label="Karte umdrehen">
+        <div class="card-inner">
+          <div class="face front">
+            <div class="tag"><span>${esc(frontLabel())}</span><span>${fach ? 'Fach ' + fach : 'neu'}</span></div>
+            <div class="word-line"><p class="word">${esc(front)}</p>${frontSpeak}</div>
+            <p class="flip-hint">Antippen zum Umdrehen</p>
+          </div>
+          <div class="face back">
+            <div class="tag"><span>Lösung</span><span>${d.icon} ${esc(d.name)}</span></div>
+            <div class="word-line"><p class="answer-word">${esc(back)}</p>${backSpeak}</div>
+            <div class="details">${detailsHTML(c)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="actions" id="cardActions">${cardActionsHTML()}</div>
+    <p class="keys"><kbd>Leertaste</kbd> umdrehen · <kbd>1</kbd> nochmal · <kbd>2</kbd> gewusst</p>`;
+}
+
+function renderQuiz(area, c) {
+  const d = deck(), right = solutionOf(c);
+  if (state.optionsFor !== c || !state.options) {
+    const pool = shuffle([...new Set(d.cards.filter(x => x !== c).map(solutionOf))].filter(t => t !== right)).slice(0, 3);
+    state.options = shuffle([right, ...pool]);
+    state.optionsFor = c;
+    state.picked = null;
+  }
+  const frontSpeak = state.dir === 'en-de' ? speakBtn(promptOf(c), voiceLang()) : '';
+  area.innerHTML = `
+    <div class="quiz-card">
+      <p class="label">${esc(frontLabel())}</p>
+      <div class="word-line"><p class="word">${esc(promptOf(c))}</p>${frontSpeak}</div>
+      <div class="options">
+        ${state.options.map((o, i) => {
+          let cls = '';
+          if (state.answered) { if (o === right) cls = 'right'; else if (o === state.picked) cls = 'wrong'; }
+          return `<button class="opt ${cls}" data-opt="${i}" ${state.answered ? 'disabled' : ''}><b>${i + 1}</b>${esc(o)}</button>`;
+        }).join('')}
+      </div>
+      ${state.answered ? `<div class="feedback">${state.picked === right ? '✅ Richtig!' : `❌ Richtig wäre: <b>${esc(right)}</b>`}
+        ${state.dir === 'de-en' ? speakBtn(right, voiceLang()) : ''}<div class="details">${detailsHTML(c)}</div></div>` : ''}
+    </div>
+    ${state.answered ? '<div class="actions"><button class="btn-primary" data-act="next">Weiter →</button></div>' : ''}
+    <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> antworten · <kbd>Enter</kbd> weiter</p>`;
+}
+
+function renderDone(area) {
+  const d = deck(), nextDeck = DECKS[(DECKS.indexOf(d) + 1) % DECKS.length];
+  const tries = state.right + state.wrong;
+  const pct = tries ? Math.round(state.right / tries * 100) : 0;
+  area.innerHTML = `
+    <div class="panel done">
+      <p class="big">${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'}</p>
+      <h2>Stapel geschafft!</h2>
+      <p>${state.total} Karten · ${state.right} gewusst · ${state.wrong}× nochmal (${pct} % Trefferquote)</p>
+      <p class="hint">${pct >= 80 ? 'Brilliant! Cheers, mate.' : 'Practice makes perfect – einfach nochmal durchgehen.'}</p>
+      <div class="actions">
+        <button class="btn-ghost" data-act="restart">↻ Nochmal</button>
+        <button class="btn-primary" data-act="nextdeck">${nextDeck.icon} ${esc(nextDeck.name)}</button>
+      </div>
+    </div>`;
+}
+
+/* ---------- Ereignisse ---------- */
+function flip() {
+  state.flipped = !state.flipped;
+  $('card')?.classList.toggle('flipped', state.flipped);
+  const a = $('cardActions'); if (a) a.innerHTML = cardActionsHTML();
+}
+function act(a) {
+  if (a === 'flip') flip();
+  else if (a === 'know' || a === 'again') { grade(a === 'know'); next(); }
+  else if (a === 'next') next();
+  else if (a === 'restart') startSession();
+  else if (a === 'nextdeck') { state.deckId = DECKS[(DECKS.indexOf(deck()) + 1) % DECKS.length].id; savePrefs(); startSession(); }
+}
+function pick(i) {
+  if (state.answered || !state.options) return;
+  state.picked = state.options[i];
+  state.answered = true;
+  grade(state.picked === solutionOf(state.queue[state.pos]));
+  render();
+}
+
+document.addEventListener('click', e => {
+  const say = e.target.closest('[data-say]');
+  if (say) { e.stopPropagation(); speak(say.dataset.say, say.dataset.lang); return; }
+  const b = e.target.closest('button');
+  if (b?.dataset.deck) { state.deckId = b.dataset.deck; savePrefs(); startSession(); return; }
+  if (b?.dataset.v) { if (!b.disabled) { state.variant = b.dataset.v; savePrefs(); resetCardState(); render(); } return; }
+  if (b?.dataset.d) { state.dir = b.dataset.d; savePrefs(); resetCardState(); render(); return; }
+  if (b?.dataset.m) { state.mode = b.dataset.m; savePrefs(); resetCardState(); render(); return; }
+  if (b?.dataset.act) { act(b.dataset.act); return; }
+  if (b?.dataset.opt) { pick(+b.dataset.opt); return; }
+  if (e.target.closest('#card')) flip();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (state.pos >= state.queue.length) return;
+  const onButton = e.target.closest('button');
+  if (state.mode === 'cards') {
+    if ((e.key === ' ' || e.key === 'Enter') && !onButton) { e.preventDefault(); flip(); }
+    else if (state.flipped && e.key === '1') act('again');
+    else if (state.flipped && e.key === '2') act('know');
+  } else {
+    if (!state.answered && /^[1-4]$/.test(e.key)) pick(+e.key - 1);
+    else if (state.answered && (e.key === 'Enter' || e.key === ' ') && !onButton) { e.preventDefault(); act('next'); }
+  }
+});
+
+$('resetBtn').addEventListener('click', () => {
+  const d = deck();
+  d.cards.forEach(c => delete boxes[keyOf(d, c)]);
+  store.set('vt-boxes', boxes);
+  startSession();
+});
+
+startSession();
+</script>
+</body>
+</html>

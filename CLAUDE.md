@@ -16,7 +16,11 @@ The repo is pushed to GitHub (`origin` → `KingJashugan/testseite`). Pages ofte
 
 ## Pages
 
-- `index.html`: Start page. Shows an inline-SVG stick figure that waves both arms (CSS `@keyframes` on the `.arm` / `.arm-left` groups, each with its own `transform-origin` at the shoulder) and holds a simplified Bundesbank flag. It links to `vokabeln.html`.
+- `index.html`: Start page. Shows an inline-SVG stick figure that waves both arms (CSS `@keyframes` on the `.arm` / `.arm-left` groups, each with its own `transform-origin` at the shoulder) and holds a simplified Bundesbank flag. It links to `vokabeln.html` and `urlaub.html`.
+- `urlaub.html`: Compares holiday destinations (Ostsee, Mallorca, Gardasee, Türkische Riviera, Tirol). Same single-file pattern as the vocabulary trainer:
+  - **Data**: `DESTINATIONS` (built-in places) and `ASPECTS` (rated categories) at the top of the script. `SCENES` holds one inline-SVG illustration per `scene` key. Custom places pick one of the generic scenes `strand`, `berge`, `see`, `stadt`.
+  - **State/persistence**: `localStorage` keys `ur-users`, `ur-current`, `ur-ratings` (`ratings[userId][destId][aspectId]` = 1–5) and `ur-custom` (places added through the form). Ranking = mean of the per-aspect averages over all people.
+  - Dynamic parts render into `#users`, `#ranking`, `#cards`, `#compare`. The two forms are static HTML, so typed input survives re-renders. Deleting uses a two-click confirm (`state.confirm`), not `confirm()`.
 - `vokabeln.html`: English vocabulary trainer, a single-file app:
   - **Data**: the `DECKS` array at the top of the script. Card fields: `de`, `gb` (British/Oxford, the default), `us` (only set when it differs from `gb`), `ipaGB`/`ipaUS`, `ex`, `note`, `means` (slang meaning). A deck flag `slang: true` turns off the GB/US switch. `voice` sets the speech language for that deck, e.g. for a dialect deck. To add vocabulary, you usually only edit this array.
   - **State**: one `state` object. `render()` rebuilds the UI from it with `innerHTML`; escape user-visible strings with `esc()`. Event handling is delegated: one `click` listener and one `keydown` listener on `document` dispatch on `data-*` attributes (`data-deck`, `data-v`, `data-d`, `data-m`, `data-act`, `data-opt`, `data-say`).

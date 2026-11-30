@@ -5,18 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gemeinsame Terminfindung</title>
   <style>
+    /* Kaffeehaus-Palette, angelehnt an deltacafes.com: Crème, Espresso, Gelb und Rot als Signal */
     :root {
-      --bg: #e8f0f7;
-      --ink: #1a3a5c;
-      --ink-soft: #4a6680;
-      --blue: #004b87;
-      --blue-soft: #eaf2fa;
-      --gold: #f1c40f;
-      --gold-soft: #fdf3c4;
-      --line: #c9d8e6;
-      --bad: #c0392b;
-      --slot: #eef4f9;
-      --hatch: repeating-linear-gradient(135deg, #f3f6f9 0 5px, #e4ebf2 5px 10px);
+      --bg: #f8eae0;          /* Crème 100: Seitenhintergrund */
+      --paper: #fcf3ed;       /* Crème 50: Karten */
+      --ink: #35221a;         /* Espresso: Schrift, Buttons */
+      --ink-soft: #784d3b;    /* Röstbraun: Nebentext */
+      --roast: #56372a;       /* Kaffeebraun: Auswahl */
+      --roast-soft: #f2dece;  /* Crème 200 */
+      --gold: #ffd300;        /* Gelb: passt allen */
+      --gold-soft: #fff3b8;
+      --line: #e3c1ad;        /* Crème 400: Linien */
+      --bad: #e70025;         /* Rot: Warnung */
+      --bad-dark: #9e0212;
+      --slot: #f2dece;
+      --hatch: repeating-linear-gradient(135deg, #f8eae0 0 5px, #edd1bd 5px 10px);
+      --serif: Georgia, "Times New Roman", serif;
+      --narrow: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,36 +31,42 @@
       font-family: system-ui, sans-serif;
       color: var(--ink);
       line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
     .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 56px; }
-    a.back { color: var(--ink-soft); text-decoration: none; font-size: .95rem; }
-    a.back:hover { text-decoration: underline; }
-    header h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: .4rem 0 .2rem; }
-    header p { margin: 0 0 1.2rem; color: var(--ink-soft); max-width: 66ch; }
-    h2 { font-size: 1.35rem; margin: 0 0 .3rem; }
-    h3 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
+    a.back { color: var(--ink-soft); text-decoration: none; font-family: var(--narrow); font-stretch: condensed; text-transform: uppercase; letter-spacing: .04em; font-size: .85rem; font-weight: 700; }
+    a.back:hover { color: var(--bad); }
+    h1, h2, h3 { letter-spacing: -.03em; font-weight: 700; }
+    h1 em, h2 em, h3 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+    header h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.05; margin: .6rem 0 .5rem; }
+    header p { margin: 0 0 1.6rem; color: var(--ink-soft); max-width: 62ch; font-size: 1.05rem; }
+    h2 { font-size: 1.6rem; margin: 0 0 .3rem; line-height: 1.15; }
+    h3 { font-size: 1.15rem; margin: 1.4rem 0 .5rem; }
 
-    .panel { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(26,58,92,.12); margin-bottom: 16px; }
-    .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 8px; font-weight: 600; }
+    .panel { background: var(--paper); border-radius: 16px; padding: 22px; border: 1px solid #edd1bd; margin-bottom: 16px; }
+    .label { font-family: var(--narrow); font-stretch: condensed; font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); margin: 0 0 8px; font-weight: 700; }
     .hint, .meta { font-size: .9rem; color: var(--ink-soft); margin: 0; }
     .msg { color: var(--bad); font-weight: 600; margin: 10px 0 0; }
     .msg:empty { display: none; }
 
     button, input { font: inherit; color: inherit; }
     .btn {
-      border: 0; background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap;
-      padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      border: 0; background: var(--ink); color: var(--paper); white-space: nowrap;
+      padding: 9px 20px; border-radius: 60px; cursor: pointer;
+      font-family: var(--narrow); font-stretch: condensed; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+      transition: background-color .15s, border-color .15s;
     }
-    .btn:hover { background: var(--blue); }
+    .btn:hover { background: var(--roast); }
     .btn:disabled { opacity: .4; cursor: not-allowed; background: var(--ink); }
-    .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); padding: 6px 14px; }
-    .btn.ghost:hover { border-color: var(--blue); background: #f3f8fc; }
+    .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); padding: 7px 18px; }
+    .btn.ghost:hover { border-color: var(--roast); background: #f8eae0; }
     .btn.gold { background: var(--gold); color: var(--ink); }
-    .btn.gold:hover { background: #f5d33e; }
+    .btn.gold:hover { background: #ffe14d; }
     .btn.danger, .btn.ghost.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
-    .btn.big { font-size: 1.15rem; padding: 12px 26px; }
-    input[type=text] { border: 2px solid var(--line); border-radius: 10px; padding: 9px 12px; background: #fff; width: 100%; }
-    input[type=text]:focus { outline: none; border-color: var(--blue); }
+    .btn.big { font-size: 1.15rem; padding: 13px 30px; }
+    input[type=text] { border: 2px solid var(--line); border-radius: 12px; padding: 9px 14px; background: #fffaf6; width: 100%; }
+    input::placeholder { color: #a9836d; }
+    input[type=text]:focus { outline: none; border-color: var(--roast); }
     input.name { font-size: 1.3rem; max-width: 360px; }
     :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -65,11 +76,12 @@
     .stepper { display: flex; gap: 6px; margin: -4px 0 18px; flex-wrap: wrap; }
     .stp {
       display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 4px 12px 4px 4px;
-      border-radius: 999px; color: var(--ink-soft); font-weight: 600; cursor: default;
+      border-radius: 999px; color: var(--ink-soft); cursor: default;
+      font-family: var(--narrow); font-stretch: condensed; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
     }
-    .stp i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); }
-    .stp.cur { color: var(--ink); background: var(--blue-soft); }
-    .stp.cur i { background: var(--blue); color: #fff; }
+    .stp i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--roast-soft); font-size: .85rem; }
+    .stp.cur { color: var(--ink); background: var(--roast-soft); }
+    .stp.cur i { background: var(--bad); color: #fff; }
     .stp.done { cursor: pointer; }
     .stp.done i { background: var(--gold); color: var(--ink); }
     .stp.done:hover { background: var(--bg); }
@@ -79,34 +91,34 @@
     /* Anlass */
     .occ { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; max-width: 760px; }
     .occ button {
-      border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 6px; cursor: pointer;
-      display: grid; gap: 2px; justify-items: center; font-weight: 600; font-size: .9rem;
+      border: 2px solid var(--line); background: #fffaf6; border-radius: 16px; padding: 12px 6px; cursor: pointer;
+      display: grid; gap: 4px; justify-items: center; font-weight: 700; font-size: .88rem; font-family: var(--narrow); font-stretch: condensed; text-transform: uppercase; letter-spacing: .04em;
     }
     .occ button span { font-size: 2rem; line-height: 1.1; }
-    .occ button:hover { border-color: var(--blue); }
-    .occ button.on { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px var(--blue) inset; }
+    .occ button:hover { border-color: var(--roast); }
+    .occ button.on { border-color: var(--roast); background: var(--roast-soft); box-shadow: 0 0 0 2px var(--roast) inset; }
     .own-title { max-width: 360px; margin-top: 10px; font-size: .95rem; }
 
     /* Monatskalender */
     .month { width: 100%; max-width: 420px; user-select: none; }
     .mhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .mhead b { font-size: 1.15rem; }
-    .mnav { border: 2px solid var(--line); background: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; line-height: 1; }
-    .mnav:hover:not(:disabled) { border-color: var(--blue); }
+    .mhead b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.35rem; }
+    .mnav { border: 2px solid var(--line); background: var(--paper); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; line-height: 1; }
+    .mnav:hover:not(:disabled) { border-color: var(--roast); }
     .mnav:disabled { opacity: .3; cursor: default; }
     .mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-    .wd { border: 0; background: transparent; font-size: .8rem; font-weight: 700; color: var(--ink-soft); padding: 4px 0; border-radius: 8px; text-align: center; }
+    .wd { border: 0; background: transparent; font-family: var(--narrow); font-stretch: condensed; text-transform: uppercase; letter-spacing: .04em; font-size: .8rem; font-weight: 700; color: var(--ink-soft); padding: 4px 0; border-radius: 8px; text-align: center; }
     button.wd { cursor: pointer; }
     button.wd:hover { background: var(--bg); color: var(--ink); }
     .mday {
       aspect-ratio: 1; border: 2px solid transparent; border-radius: 12px; background: var(--slot); padding: 0;
       font-weight: 700; font-size: 1rem; display: grid; place-items: center; position: relative; cursor: default;
     }
-    .mday.off { background: transparent; color: #b4c4d4; font-weight: 500; }
+    .mday.off { background: transparent; color: #cdb2a2; font-weight: 500; }
     .pick .mday.free { cursor: pointer; touch-action: none; }
-    .pick .mday.free:hover { border-color: var(--blue); }
-    .mday.on { background: var(--blue); color: #fff; }
-    .mday.today::after { content: ''; position: absolute; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+    .pick .mday.free:hover { border-color: var(--roast); }
+    .mday.on { background: var(--roast); color: var(--paper); }
+    .mday.today::after { content: ''; position: absolute; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--bad); }
     .mday.win { background: var(--gold); color: var(--ink); }
     .mday.out { background: var(--hatch); color: var(--ink-soft); }
     .mday small { position: absolute; top: 2px; right: 5px; font-size: .62rem; font-weight: 600; }
@@ -117,37 +129,37 @@
     .presets .btn { font-size: .9rem; }
     .tl-wrap { overflow: auto; max-height: 62vh; margin-top: 12px; border-radius: 10px; border: 2px solid var(--bg); user-select: none; }
     table.tl { border-collapse: separate; border-spacing: 4px 0; }
-    .tl thead th { position: sticky; top: 0; z-index: 2; background: #fff; padding: 4px 0 6px; }
+    .tl thead th { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 4px 0 6px; }
     .tl thead th:first-child { left: 0; z-index: 3; }
     .tl tbody th {
-      position: sticky; left: 0; z-index: 1; background: #fff; font-size: .75rem; font-weight: 600; color: var(--ink-soft);
+      position: sticky; left: 0; z-index: 1; background: var(--paper); font-size: .75rem; font-weight: 600; color: var(--ink-soft);
       text-align: right; vertical-align: top; padding: 0 6px 0 4px; line-height: 1; white-space: nowrap;
     }
     .tl td { padding: 0; }
-    .hd { border: 0; background: transparent; padding: 4px 2px; border-radius: 8px; line-height: 1.2; font-weight: 700; font-size: .85rem; width: 100%; }
-    .hd small { display: block; font-weight: 500; color: var(--ink-soft); }
-    .hd.we { color: var(--blue); }
+    .hd { border: 0; background: transparent; padding: 4px 2px; border-radius: 8px; line-height: 1.2; font-weight: 700; font-size: .85rem; width: 100%; font-family: var(--narrow); font-stretch: condensed; text-transform: uppercase; letter-spacing: .04em; }
+    .hd small { display: block; font-weight: 500; color: var(--ink-soft); text-transform: none; letter-spacing: 0; }
+    .hd.we { color: var(--bad-dark); }
     .pick .hd { cursor: pointer; }
     .pick .hd:hover { background: var(--bg); }
     .tl .hd.time { font-size: .75rem; color: var(--ink-soft); padding: 0 2px; text-align: right; }
     .tcell { display: block; width: 78px; height: 18px; border: 0; padding: 0; background: var(--slot); cursor: default; }
-    tr.hr .tcell { box-shadow: inset 0 1px 0 #cfdce9; }
+    tr.hr .tcell { box-shadow: inset 0 1px 0 #e3c1ad; }
     tr.first .tcell { border-radius: 8px 8px 0 0; }
     tr.last .tcell { border-radius: 0 0 8px 8px; }
     .pick .tcell.free { cursor: pointer; touch-action: none; }
-    .pick .tcell.free:hover { background: #d5e4f1; }
-    .tcell.on, .pick .tcell.on:hover { background: var(--blue); }
-    tr.hr .tcell.on { box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+    .pick .tcell.free:hover { background: #e3c1ad; }
+    .tcell.on, .pick .tcell.on:hover { background: var(--roast); }
+    tr.hr .tcell.on { box-shadow: inset 0 1px 0 rgba(252,243,237,.18); }
     .tcell.off { background: var(--hatch); }
-    .tcell.part { background: rgba(0, 75, 135, var(--d)); }
+    .tcell.part { background: rgba(86, 55, 42, var(--d)); }
     .tcell.win { background: var(--gold); }
-    tr.hr .tcell.win { box-shadow: inset 0 1px 0 rgba(26,58,92,.15); }
+    tr.hr .tcell.win { box-shadow: inset 0 1px 0 rgba(53,34,26,.15); }
     .tcell.fx { box-shadow: inset 3px 0 0 var(--ink), inset -3px 0 0 var(--ink) !important; }
 
-    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--ink-soft); margin-top: 10px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; font-family: var(--narrow); font-stretch: condensed; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); margin-top: 10px; }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .legend i { display: inline-block; width: 22px; height: 14px; border-radius: 4px; }
-    .counter { font-weight: 700; font-size: 1.05rem; }
+    .counter { font-family: var(--serif); font-style: italic; font-size: 1.4rem; }
 
     /* Übersicht */
     .poll-title { display: flex; align-items: center; gap: 12px; }
@@ -155,25 +167,25 @@
     .share { display: flex; gap: 8px; margin-top: 12px; }
     .share input { font-size: .82rem; color: var(--ink-soft); }
     .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .step { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; background: #fff; }
+    .step { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 60px; padding: 4px 6px 4px 14px; background: #fffaf6; }
     .step .cnt { font-size: .8rem; background: var(--bg); border-radius: 99px; padding: 1px 8px; color: var(--ink-soft); }
-    .step.zero .cnt { background: #f8d7d3; color: var(--bad); }
+    .step.zero .cnt { background: #fbd5da; color: var(--bad); }
     .step .act { border: 0; background: transparent; cursor: pointer; padding: 2px 6px; border-radius: 99px; color: var(--ink-soft); font-size: .85rem; }
     .step .act:hover { background: var(--bg); color: var(--ink); }
     .step .act.confirm { background: var(--bad); color: #fff; }
     .step.start { padding-right: 12px; color: var(--ink-soft); border-style: dashed; }
     .arrow { color: var(--ink-soft); font-size: 1.1rem; }
     .status { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-    .big-num { font-size: 2.6rem; font-weight: 800; line-height: 1; min-width: 3.2rem; text-align: center; }
-    .status.win .big-num { color: var(--blue); }
+    .big-num { font-family: var(--serif); font-style: italic; font-size: 3.4rem; font-weight: 400; line-height: 1; min-width: 3.6rem; text-align: center; }
+    .status.win .big-num { color: var(--ink); }
     .status.none .big-num { color: var(--bad); }
-    .fixed { background: var(--gold-soft); border: 2px solid var(--gold); border-radius: 14px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .fixed { background: var(--gold-soft); border: 2px solid var(--gold); border-radius: 16px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
     .fixed strong { font-size: 1.2rem; }
     .ov { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 12px; }
     .ov .month { max-width: 340px; }
     .ov .tl-wrap { margin-top: 0; flex: 1; min-width: 260px; }
     .slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    .slots li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--gold-soft); }
+    .slots li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; border-radius: 60px; background: var(--gold-soft); }
     .slots .dur { color: var(--ink-soft); font-size: .88rem; }
   </style>
 </head>
@@ -181,7 +193,7 @@
 <div class="wrap">
   <header>
     <a class="back" href="index.html">← Zur Startseite</a>
-    <h1>📅 Gemeinsame Terminfindung</h1>
+    <h1>Gemeinsame <em>Terminfindung</em></h1>
     <p>Die erste Person klickt im Kalender die Tage an und malt die Zeiten hinein, die ihr passen. Jede weitere Person sieht nur noch das, was allen davor gepasst hat, und streicht weiter zusammen. Am Ende bleibt übrig, was wirklich für alle geht.</p>
   </header>
   <main id="app"></main>
@@ -494,27 +506,27 @@
     steps.forEach((s, i) => {
       const n = i + 1, cls = n === dr.step ? 'cur' : n < dr.step ? 'done' : '';
       if (i) h += '<span class="stp-line"></span>';
-      h += `<button type="button" class="stp ${cls}" ${n < dr.step ? `data-act="goto" data-step="${n}"` : 'tabindex="-1"'}><i>${n < dr.step ? '✓' : n}</i>${s}</button>`;
+      h += `<button type="button" class="stp ${cls}" ${n < dr.step ? `data-act="goto" data-step="${n}"` : 'tabindex="-1"'}><i>${n < dr.step ? '✓' : '0' + n}</i>${s}</button>`;
     });
     h += '</div>';
 
     if (dr.step === 1) {
       if (dr.creator) {
-        h += `<h2>Worum geht's?</h2><p class="hint" style="margin-bottom:12px">Einfach antippen.</p><div class="occ">${
+        h += `<h2>Worum <em>geht's</em>?</h2><p class="hint" style="margin-bottom:12px">Einfach antippen.</p><div class="occ">${
           OCCASIONS.map((o, i) => `<button type="button" class="${dr.occ === i ? 'on' : ''}" data-act="occ" data-i="${i}" aria-pressed="${dr.occ === i}"><span>${o[0]}</span>${o[1]}</button>`).join('')
         }</div><input type="text" class="own-title" id="title-in" maxlength="60" placeholder="Eigener Titel (optional)" value="${esc(dr.title)}">`;
-        h += `<h3>Und wie heißt du?</h3>`;
+        h += `<h3>Und wie <em>heißt</em> du?</h3>`;
       } else {
-        h += `<h2>Wie heißt du?</h2><p class="hint" style="margin-bottom:12px">Damit die anderen sehen, wer schon eingetragen hat. Danach wird nur noch geklickt.</p>`;
+        h += `<h2>Wie <em>heißt</em> du?</h2><p class="hint" style="margin-bottom:12px">Damit die anderen sehen, wer schon eingetragen hat. Danach wird nur noch geklickt.</p>`;
       }
       h += `<input type="text" class="name" id="name-in" maxlength="30" placeholder="Dein Name" autocomplete="off" value="${esc(dr.name)}">`;
     }
 
     if (dr.step === 2) {
-      h += `<h2>Welche Tage gehen bei dir?</h2><p class="hint" style="margin-bottom:14px">${
+      h += `<h2>Welche <em>Tage</em> gehen bei dir?</h2><p class="hint" style="margin-bottom:14px">${
         dr.creator
           ? 'Tage anklicken oder mit gedrückter Maus über mehrere streichen. Ein Klick auf einen Wochentag nimmt ihn im ganzen Monat dazu.'
-          : 'Nur die blauen Felder sind noch möglich, der Rest passt schon jemandem vorher nicht. Tippe die Tage an, die bei dir gehen.'
+          : 'Nur die hervorgehobenen Tage sind noch möglich, der Rest passt schon jemandem vorher nicht. Tippe die Tage an, die bei dir gehen.'
       }</p>${monthHTML('pick')}
       <p style="margin:12px 0 0"><span class="counter" id="day-count">${plural(dr.days.size, 'Tag', 'Tage')}</span> ausgewählt</p>
       <div class="row" style="margin-top:10px">
@@ -522,17 +534,17 @@
         <button class="btn ghost" data-act="nodays">Auswahl leeren</button>
         ${dr.creator ? '' : `<button class="btn ghost${state.confirm === 'nothing' ? ' danger' : ''}" data-act="nothing">${state.confirm === 'nothing' ? 'Sicher? Dann gibt es keinen Termin' : 'Bei mir geht kein Tag'}</button>`}
       </div>`;
-      h += `<style>.pick .mday.free:not(.on){${dr.creator ? '' : 'background:#d5e4f1;'}}</style>`;
+      h += `<style>.pick .mday.free:not(.on){${dr.creator ? '' : 'background:#e3c1ad;'}}</style>`;
     }
 
     if (dr.step === 3) {
-      h += `<h2>Wann genau?</h2><p class="hint">${
+      h += `<h2>Wann <em>genau</em>?</h2><p class="hint">${
         dr.creator ? 'Male die Zeiten in die Tage, an denen es bei dir geht.' : 'Male die Zeiten an, die auch dir passen. Schraffierte Felder sind schon raus.'
       } Klicken oder mit gedrückter Maus ziehen. Ein Klick auf Tag oder Uhrzeit nimmt die ganze Spalte oder Zeile.</p>
       <div class="presets">${PRESETS.map(p => `<button class="btn ghost" data-act="preset" data-a="${p[1] * 60}" data-b="${p[2] * 60}">${p[0]}</button>`).join('')}
         <button class="btn ghost" data-act="clear">Leeren</button></div>
       ${timelineHTML('pick')}
-      <div class="legend"><span><i style="background:var(--blue)"></i>passt mir</span><span><i style="background:var(--slot)"></i>passt mir nicht</span>${dr.creator ? '' : '<span><i style="background:var(--hatch)"></i>schon vorher raus</span>'}</div>
+      <div class="legend"><span><i style="background:var(--roast)"></i>passt mir</span><span><i style="background:var(--slot)"></i>passt mir nicht</span>${dr.creator ? '' : '<span><i style="background:var(--hatch)"></i>schon vorher raus</span>'}</div>
       <p style="margin:10px 0 0"><span class="counter" id="sel-count">${dr.sel.size}</span> Zeitfenster markiert</p>`;
     }
 
@@ -575,19 +587,19 @@
     if (poll.fx) h += `<div class="fixed"><span style="font-size:1.6rem">📌</span><div><div class="label" style="margin:0">Termin steht</div><strong>${rangeText({ d: poll.fx[0], r0: poll.fx[1], r1: poll.fx[2] })}</strong></div><span class="spacer"></span><button class="btn ghost" data-act="unfix">Festlegung aufheben</button></div>`;
 
     h += '<section class="panel"><div class="status' + (rem ? ' win' : ' none') + '">';
-    if (!rem) h += `<div class="big-num">0</div><div><h2>Keine Überschneidung mehr</h2><p class="meta">Bei ${esc(poll.p[n - 1].n)} ist nichts mehr übrig geblieben. Den letzten Eintrag ändern oder neu starten.</p></div>`;
-    else if (poll.fx) h += `<div class="big-num">✓</div><div><h2>Fertig</h2><p class="meta">Der Termin steht. Wer noch dazukommen soll, kann erst nach „Festlegung aufheben“ eintragen.</p></div>`;
-    else h += `<div class="big-num">${rem}</div><div><h2>${plural(rem, 'Zeitfenster passt', 'Zeitfenster passen')} allen ${n}</h2><p class="meta">Die nächste Person sieht nur noch diese. Oder ihr legt unten direkt einen Termin fest.</p></div>
+    if (!rem) h += `<div class="big-num">0</div><div><h2>Keine <em>Überschneidung</em> mehr</h2><p class="meta">Bei ${esc(poll.p[n - 1].n)} ist nichts mehr übrig geblieben. Den letzten Eintrag ändern oder neu starten.</p></div>`;
+    else if (poll.fx) h += `<div class="big-num">✓</div><div><h2><em>Fertig</em></h2><p class="meta">Der Termin steht. Wer noch dazukommen soll, kann erst nach „Festlegung aufheben“ eintragen.</p></div>`;
+    else h += `<div class="big-num">${rem}</div><div><h2>${plural(rem, 'Zeitfenster passt', 'Zeitfenster passen')} <em>allen ${n}</em></h2><p class="meta">Die nächste Person sieht nur noch diese. Oder ihr legt unten direkt einen Termin fest.</p></div>
       <span class="spacer"></span><button class="btn gold big" data-act="me">✋ Ich bin dran</button>`;
     h += '</div></section>';
 
-    h += `<section class="panel"><h2>Übersicht</h2><p class="meta">Gelb passt allen. Je dunkler das Blau, desto länger hat sich die Zeit in der Kette gehalten.</p>
+    h += `<section class="panel"><h2>Die <em>Übersicht</em></h2><p class="meta">Gelb passt allen. Je dunkler das Braun, desto länger hat sich die Zeit in der Kette gehalten.</p>
       <div class="ov">${monthHTML('view')}${timelineHTML('view')}</div>
-      <div class="legend"><span><i style="background:var(--gold)"></i>passt allen</span><span><i style="background:rgba(0,75,135,.35)"></i>unterwegs rausgefallen</span><span><i style="background:var(--hatch)"></i>passt ${esc(poll.p[0].n)} nicht</span></div></section>`;
+      <div class="legend"><span><i style="background:var(--gold)"></i>passt allen</span><span><i style="background:rgba(86,55,42,.4)"></i>unterwegs rausgefallen</span><span><i style="background:var(--hatch)"></i>passt ${esc(poll.p[0].n)} nicht</span></div></section>`;
 
     if (rem) {
       const gs = ranges(remaining);
-      h += `<section class="panel"><h2>Passt allen</h2><p class="meta" style="margin-bottom:10px">Aneinanderliegende Zeitfenster sind zusammengefasst.</p><ul class="slots">${gs.map(g => {
+      h += `<section class="panel"><h2>Passt <em>allen</em></h2><p class="meta" style="margin-bottom:10px">Aneinanderliegende Zeitfenster sind zusammengefasst.</p><ul class="slots">${gs.map(g => {
         const isFx = poll.fx && poll.fx[0] === g.d && poll.fx[1] === g.r0 && poll.fx[2] === g.r1;
         return `<li><b>${rangeText(g)}</b><span class="dur">${durText(g)}</span><span class="spacer"></span>${isFx ? '<strong>📌 festgelegt</strong>' : `<button class="btn ghost" data-act="fix" data-g="${g.d},${g.r0},${g.r1}">📌 Festlegen</button>`}</li>`;
       }).join('')}</ul></section>`;

@@ -12,6 +12,7 @@ The repo is pushed to GitHub (`origin` → `KingJashugan/testseite`). Pages ofte
 
 - All UI text, code comments and commit messages are in German.
 - Shared visual style: background `#e8f0f7`, ink `#1a3a5c`, accent blue `#004b87`, gold `#f1c40f`, `system-ui` font. New pages should match it. `vokabeln.html` defines these as CSS custom properties in `:root`.
+- Exception: `termine.html` uses its own coffee-house look modelled on deltacafes.com, at the user's request. Crème surfaces (`--bg #f8eae0`, `--paper #fcf3ed`), espresso ink `#35221a`, brown selection `--roast #56372a`, yellow `#ffd300` for "passt allen", red `#e70025` for warnings and the current step. Headings carry one serif-italic word (`<em>`, Georgia). Labels, buttons and steps use a narrow uppercase font (`--narrow`). Buttons are pills (radius 60px), cards have radius 16px with no shadow. No brand fonts or logos are copied.
 - Plain vanilla JS and CSS only. No frameworks and no external assets. The illustrations are inline SVG.
 
 ## Pages

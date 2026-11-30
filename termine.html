@@ -10,10 +10,13 @@
       --ink: #1a3a5c;
       --ink-soft: #4a6680;
       --blue: #004b87;
+      --blue-soft: #eaf2fa;
       --gold: #f1c40f;
       --gold-soft: #fdf3c4;
       --line: #c9d8e6;
       --bad: #c0392b;
+      --slot: #eef4f9;
+      --hatch: repeating-linear-gradient(135deg, #f3f6f9 0 5px, #e4ebf2 5px 10px);
     }
     * { box-sizing: border-box; }
     body {
@@ -24,58 +27,135 @@
       color: var(--ink);
       line-height: 1.45;
     }
-    [hidden] { display: none !important; }
     .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 56px; }
     a.back { color: var(--ink-soft); text-decoration: none; font-size: .95rem; }
     a.back:hover { text-decoration: underline; }
     header h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: .4rem 0 .2rem; }
     header p { margin: 0 0 1.2rem; color: var(--ink-soft); max-width: 66ch; }
-    h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
+    h2 { font-size: 1.35rem; margin: 0 0 .3rem; }
+    h3 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
 
-    .panel { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(26,58,92,.12); margin-bottom: 16px; }
+    .panel { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(26,58,92,.12); margin-bottom: 16px; }
     .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 8px; font-weight: 600; }
-    .hint { font-size: .86rem; color: var(--ink-soft); margin: 8px 0 0; }
-    .msg { color: var(--bad); font-weight: 600; margin: 8px 0 0; }
+    .hint, .meta { font-size: .9rem; color: var(--ink-soft); margin: 0; }
+    .msg { color: var(--bad); font-weight: 600; margin: 10px 0 0; }
+    .msg:empty { display: none; }
 
-    button, input, select { font: inherit; color: inherit; }
+    button, input { font: inherit; color: inherit; }
     .btn {
-      border: 0; background: var(--ink); color: #fff; font-weight: 600;
-      padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      border: 0; background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap;
+      padding: 8px 16px; border-radius: 999px; cursor: pointer;
     }
     .btn:hover { background: var(--blue); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; background: var(--ink); }
     .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); padding: 6px 14px; }
     .btn.ghost:hover { border-color: var(--blue); background: #f3f8fc; }
     .btn.gold { background: var(--gold); color: var(--ink); }
     .btn.gold:hover { background: #f5d33e; }
     .btn.danger, .btn.ghost.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
-    input[type=text], input[type=date], select {
-      border: 2px solid var(--line); border-radius: 10px; padding: 7px 10px; background: #fff; width: 100%;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--blue); }
+    .btn.big { font-size: 1.15rem; padding: 12px 26px; }
+    input[type=text] { border: 2px solid var(--line); border-radius: 10px; padding: 9px 12px; background: #fff; width: 100%; }
+    input[type=text]:focus { outline: none; border-color: var(--blue); }
+    input.name { font-size: 1.3rem; max-width: 360px; }
     :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .spacer { flex: 1; }
 
-    /* Einrichtung */
-    .setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 12px 0; }
-    .setup-grid label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
-    .setup-grid .wide { grid-column: 1 / -1; }
-    .check { display: flex !important; align-items: center; gap: 8px; font-weight: 600; }
-    .check input { width: 18px; height: 18px; }
+    /* Schritte */
+    .stepper { display: flex; gap: 6px; margin: -4px 0 18px; flex-wrap: wrap; }
+    .stp {
+      display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 4px 12px 4px 4px;
+      border-radius: 999px; color: var(--ink-soft); font-weight: 600; cursor: default;
+    }
+    .stp i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); }
+    .stp.cur { color: var(--ink); background: var(--blue-soft); }
+    .stp.cur i { background: var(--blue); color: #fff; }
+    .stp.done { cursor: pointer; }
+    .stp.done i { background: var(--gold); color: var(--ink); }
+    .stp.done:hover { background: var(--bg); }
+    .stp-line { align-self: center; width: 22px; height: 2px; background: var(--line); }
+    .wiz-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--bg); }
 
-    /* Kopf der Terminfindung */
-    .poll-head h2 { font-size: 1.6rem; }
-    .meta { color: var(--ink-soft); font-size: .92rem; }
+    /* Anlass */
+    .occ { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; max-width: 760px; }
+    .occ button {
+      border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 6px; cursor: pointer;
+      display: grid; gap: 2px; justify-items: center; font-weight: 600; font-size: .9rem;
+    }
+    .occ button span { font-size: 2rem; line-height: 1.1; }
+    .occ button:hover { border-color: var(--blue); }
+    .occ button.on { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px var(--blue) inset; }
+    .own-title { max-width: 360px; margin-top: 10px; font-size: .95rem; }
+
+    /* Monatskalender */
+    .month { width: 100%; max-width: 420px; user-select: none; }
+    .mhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .mhead b { font-size: 1.15rem; }
+    .mnav { border: 2px solid var(--line); background: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; line-height: 1; }
+    .mnav:hover:not(:disabled) { border-color: var(--blue); }
+    .mnav:disabled { opacity: .3; cursor: default; }
+    .mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .wd { border: 0; background: transparent; font-size: .8rem; font-weight: 700; color: var(--ink-soft); padding: 4px 0; border-radius: 8px; text-align: center; }
+    button.wd { cursor: pointer; }
+    button.wd:hover { background: var(--bg); color: var(--ink); }
+    .mday {
+      aspect-ratio: 1; border: 2px solid transparent; border-radius: 12px; background: var(--slot); padding: 0;
+      font-weight: 700; font-size: 1rem; display: grid; place-items: center; position: relative; cursor: default;
+    }
+    .mday.off { background: transparent; color: #b4c4d4; font-weight: 500; }
+    .pick .mday.free { cursor: pointer; touch-action: none; }
+    .pick .mday.free:hover { border-color: var(--blue); }
+    .mday.on { background: var(--blue); color: #fff; }
+    .mday.today::after { content: ''; position: absolute; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+    .mday.win { background: var(--gold); color: var(--ink); }
+    .mday.out { background: var(--hatch); color: var(--ink-soft); }
+    .mday small { position: absolute; top: 2px; right: 5px; font-size: .62rem; font-weight: 600; }
+    .mday.fxday { box-shadow: 0 0 0 3px var(--ink) inset; }
+
+    /* Tagesraster zum Malen */
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+    .presets .btn { font-size: .9rem; }
+    .tl-wrap { overflow: auto; max-height: 62vh; margin-top: 12px; border-radius: 10px; border: 2px solid var(--bg); user-select: none; }
+    table.tl { border-collapse: separate; border-spacing: 4px 0; }
+    .tl thead th { position: sticky; top: 0; z-index: 2; background: #fff; padding: 4px 0 6px; }
+    .tl thead th:first-child { left: 0; z-index: 3; }
+    .tl tbody th {
+      position: sticky; left: 0; z-index: 1; background: #fff; font-size: .75rem; font-weight: 600; color: var(--ink-soft);
+      text-align: right; vertical-align: top; padding: 0 6px 0 4px; line-height: 1; white-space: nowrap;
+    }
+    .tl td { padding: 0; }
+    .hd { border: 0; background: transparent; padding: 4px 2px; border-radius: 8px; line-height: 1.2; font-weight: 700; font-size: .85rem; width: 100%; }
+    .hd small { display: block; font-weight: 500; color: var(--ink-soft); }
+    .hd.we { color: var(--blue); }
+    .pick .hd { cursor: pointer; }
+    .pick .hd:hover { background: var(--bg); }
+    .tl .hd.time { font-size: .75rem; color: var(--ink-soft); padding: 0 2px; text-align: right; }
+    .tcell { display: block; width: 78px; height: 18px; border: 0; padding: 0; background: var(--slot); cursor: default; }
+    tr.hr .tcell { box-shadow: inset 0 1px 0 #cfdce9; }
+    tr.first .tcell { border-radius: 8px 8px 0 0; }
+    tr.last .tcell { border-radius: 0 0 8px 8px; }
+    .pick .tcell.free { cursor: pointer; touch-action: none; }
+    .pick .tcell.free:hover { background: #d5e4f1; }
+    .tcell.on, .pick .tcell.on:hover { background: var(--blue); }
+    tr.hr .tcell.on { box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+    .tcell.off { background: var(--hatch); }
+    .tcell.part { background: rgba(0, 75, 135, var(--d)); }
+    .tcell.win { background: var(--gold); }
+    tr.hr .tcell.win { box-shadow: inset 0 1px 0 rgba(26,58,92,.15); }
+    .tcell.fx { box-shadow: inset 3px 0 0 var(--ink), inset -3px 0 0 var(--ink) !important; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--ink-soft); margin-top: 10px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { display: inline-block; width: 22px; height: 14px; border-radius: 4px; }
+    .counter { font-weight: 700; font-size: 1.05rem; }
+
+    /* Übersicht */
+    .poll-title { display: flex; align-items: center; gap: 12px; }
+    .poll-title .emo { font-size: 2.4rem; line-height: 1; }
     .share { display: flex; gap: 8px; margin-top: 12px; }
     .share input { font-size: .82rem; color: var(--ink-soft); }
-
-    /* Kette der Personen */
     .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .step {
-      display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 999px;
-      padding: 4px 6px 4px 12px; background: #fff;
-    }
-    .step b { font-weight: 700; }
+    .step { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; background: #fff; }
     .step .cnt { font-size: .8rem; background: var(--bg); border-radius: 99px; padding: 1px 8px; color: var(--ink-soft); }
     .step.zero .cnt { background: #f8d7d3; color: var(--bad); }
     .step .act { border: 0; background: transparent; cursor: pointer; padding: 2px 6px; border-radius: 99px; color: var(--ink-soft); font-size: .85rem; }
@@ -83,61 +163,17 @@
     .step .act.confirm { background: var(--bad); color: #fff; }
     .step.start { padding-right: 12px; color: var(--ink-soft); border-style: dashed; }
     .arrow { color: var(--ink-soft); font-size: 1.1rem; }
-
-    /* Status */
-    .status { display: flex; gap: 16px; align-items: center; }
-    .big { font-size: 2.6rem; font-weight: 800; line-height: 1; min-width: 3.2rem; text-align: center; }
-    .status.win .big { color: var(--blue); }
-    .status.none .big { color: var(--bad); }
-    .fixed {
-      background: var(--gold-soft); border: 2px solid var(--gold); border-radius: 14px; padding: 14px 16px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
-    }
+    .status { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .big-num { font-size: 2.6rem; font-weight: 800; line-height: 1; min-width: 3.2rem; text-align: center; }
+    .status.win .big-num { color: var(--blue); }
+    .status.none .big-num { color: var(--bad); }
+    .fixed { background: var(--gold-soft); border: 2px solid var(--gold); border-radius: 14px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
     .fixed strong { font-size: 1.2rem; }
-
-    .next-form { display: flex; gap: 8px; max-width: 460px; margin-top: 10px; }
-
-    /* Kalender-Raster */
-    .grid-wrap { overflow: auto; max-height: 72vh; border-radius: 10px; margin-top: 12px; }
-    table.cal { border-collapse: separate; border-spacing: 3px; margin: 0 auto 0 0; }
-    .cal th { font-weight: 600; font-size: .82rem; white-space: nowrap; background: #fff; }
-    .cal thead th { position: sticky; top: 0; z-index: 2; padding: 0 0 4px; }
-    .cal tbody th { position: sticky; left: 0; z-index: 1; padding: 0 6px 0 0; text-align: right; color: var(--ink-soft); }
-    .cal thead th:first-child { left: 0; z-index: 3; }
-    .hd {
-      border: 0; background: transparent; cursor: default; width: 100%; padding: 4px 2px; border-radius: 8px; line-height: 1.2;
-    }
-    .hd small { display: block; font-weight: 400; color: var(--ink-soft); }
-    .hd.we { color: var(--blue); }
-    .editing .hd { cursor: pointer; }
-    .editing .hd:hover { background: var(--bg); }
-    .cell {
-      display: block; width: 62px; height: 26px; border-radius: 6px; border: 2px solid var(--line);
-      background: #fff; padding: 0; cursor: default; font-size: .72rem; color: var(--ink-soft);
-      text-align: center; line-height: 22px;
-    }
-    .editing .cell.free { cursor: pointer; touch-action: none; }
-    .editing .cell.free:hover { border-color: var(--blue); }
-    .cell.on { background: var(--blue); border-color: var(--blue); }
-    .cell.off {
-      border-color: transparent;
-      background: repeating-linear-gradient(135deg, #eef3f8 0 5px, #e2eaf2 5px 10px);
-    }
-    .cell.part { border-color: transparent; background: rgba(0, 75, 135, var(--d)); }
-    .cell.win { background: var(--gold); border-color: #d4a90a; color: var(--ink); font-weight: 700; }
-    .cell.fx { outline: 3px solid var(--ink); outline-offset: -1px; }
-
-    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--ink-soft); margin-top: 10px; }
-    .legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .legend i { display: inline-block; width: 22px; height: 14px; border-radius: 4px; }
-
-    .editor-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
-    .count { font-weight: 700; }
-
-    /* Ergebnis */
+    .ov { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 12px; }
+    .ov .month { max-width: 340px; }
+    .ov .tl-wrap { margin-top: 0; flex: 1; min-width: 260px; }
     .slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .slots li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--gold-soft); }
-    .slots li b { min-width: 9rem; }
     .slots .dur { color: var(--ink-soft); font-size: .88rem; }
   </style>
 </head>
@@ -146,84 +182,35 @@
   <header>
     <a class="back" href="index.html">← Zur Startseite</a>
     <h1>📅 Gemeinsame Terminfindung</h1>
-    <p>Die erste Person markiert alle Zeiten, die ihr passen. Jede weitere Person sieht nur noch das, was allen davor gepasst hat, und streicht weiter zusammen. So bleibt am Ende nur übrig, was wirklich für alle geht.</p>
+    <p>Die erste Person klickt im Kalender die Tage an und malt die Zeiten hinein, die ihr passen. Jede weitere Person sieht nur noch das, was allen davor gepasst hat, und streicht weiter zusammen. Am Ende bleibt übrig, was wirklich für alle geht.</p>
   </header>
-
-  <!-- Einrichtung: statisch, damit Eingaben beim Neuzeichnen erhalten bleiben -->
-  <section id="setup" class="panel" hidden>
-    <h2>Neue Terminfindung anlegen</h2>
-    <form id="setup-form">
-      <div class="setup-grid">
-        <label class="wide">Worum geht es?
-          <input type="text" id="f-title" maxlength="80" placeholder="z. B. Grillabend im Hof" required>
-        </label>
-        <label>Erster Tag
-          <input type="date" id="f-start" required>
-        </label>
-        <label>Zeitraum
-          <select id="f-days">
-            <option value="7">1 Woche</option>
-            <option value="14" selected>2 Wochen</option>
-            <option value="21">3 Wochen</option>
-            <option value="28">4 Wochen</option>
-          </select>
-        </label>
-        <label>Von
-          <select id="f-from"></select>
-        </label>
-        <label>Bis
-          <select id="f-to"></select>
-        </label>
-        <label>Raster
-          <select id="f-step">
-            <option value="30">30 Minuten</option>
-            <option value="60" selected>1 Stunde</option>
-            <option value="120">2 Stunden</option>
-          </select>
-        </label>
-        <label class="check"><input type="checkbox" id="f-we" checked> Wochenenden mit anbieten</label>
-      </div>
-      <button class="btn" type="submit">Terminfindung starten</button>
-      <p class="msg" id="setup-msg" hidden></p>
-    </form>
-  </section>
-
-  <div id="poll" hidden>
-    <section class="panel poll-head" id="head"></section>
-    <section class="panel">
-      <p class="label">Reihenfolge</p>
-      <div id="chain"></div>
-      <p class="hint">Ändern oder zurücknehmen lässt sich nur der letzte Eintrag. Alle danach haben ja schon auf dieser Grundlage gewählt.</p>
-    </section>
-    <div id="fixed"></div>
-    <section class="panel" id="status-panel">
-      <div id="status"></div>
-      <!-- Nächste Person: statisches Formular -->
-      <form id="next-form" class="next-form" hidden>
-        <input type="text" id="next-name" maxlength="30" placeholder="Dein Name" autocomplete="off" required>
-        <button class="btn" type="submit">Ich trage ein</button>
-      </form>
-      <p class="msg" id="next-msg" hidden></p>
-    </section>
-    <section class="panel" id="editor" hidden></section>
-    <section class="panel" id="overview" hidden></section>
-    <section class="panel" id="result" hidden></section>
-  </div>
+  <main id="app"></main>
 </div>
 
 <script>
   /* ---------- Hilfsfunktionen ---------- */
   const STORE_KEY = 'tf-poll';
+  const H0 = 6 * 60, H1 = 24 * 60, ST = 30;          // Raster für neue Terminfindungen: 06–24 Uhr, halbe Stunden
+  const OCCASIONS = [
+    ['📅', 'Treffen'], ['🍖', 'Grillabend'], ['🍽️', 'Essen gehen'], ['☕', 'Kaffee'],
+    ['🎉', 'Feier'], ['🎲', 'Spieleabend'], ['⚽', 'Sport'], ['💼', 'Besprechung']
+  ];
+  const PRESETS = [['🌅 Vormittag', 8, 12], ['☀️ Nachmittag', 12, 18], ['🌙 Abend', 18, 22], ['Ganzer Tag', 0, 24]];
+  const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const hhmm = min => pad(Math.floor(min / 60)) + ':' + pad(min % 60);
-  const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   const toDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
   const isoOf = dt => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
-  const dayShort = iso => { const d = toDate(iso); return WD[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+  const todayIso = () => isoOf(new Date());
+  const monthOf = iso => iso.slice(0, 7);
+  const shiftMonth = (ym, k) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + k, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
   const dayLong = iso => { const d = toDate(iso); return WD_LONG[d.getDay()] + ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+  const dayShort = iso => { const d = toDate(iso); return WD[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
   const isWeekend = iso => [0, 6].includes(toDate(iso).getDay());
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
@@ -259,32 +246,34 @@
   }
 
   /* ---------- Datenmodell ----------
-     poll = { t: Titel, d: [ISO-Tage], h0/h1: Start/Ende in Minuten, st: Raster in Minuten,
+     poll = { t: Titel, e: Emoji, d: [ISO-Tage, sortiert], h0/h1: Start/Ende in Minuten, st: Raster in Minuten,
               p: [{ n: Name, s: Set(Slot-Indizes) }], fx: [Tag, ZeileVon, ZeileBis) oder null }
      Slot-Index = Tag * Zeilen + Zeile */
   function serialize(p) {
-    return { v: 1, t: p.t, d: p.d, h0: p.h0, h1: p.h1, st: p.st, p: p.p.map(x => ({ n: x.n, s: pack(x.s) })), fx: p.fx };
+    return { v: 2, t: p.t, e: p.e, d: p.d, h0: p.h0, h1: p.h1, st: p.st, p: p.p.map(x => ({ n: x.n, s: pack(x.s) })), fx: p.fx };
   }
   function deserialize(o) {
-    if (!o || !Array.isArray(o.d) || !o.d.length || !Array.isArray(o.p)) return null;
+    if (!o || !Array.isArray(o.d) || !Array.isArray(o.p)) return null;
     const p = {
-      t: String(o.t || 'Terminfindung'), d: o.d.map(String).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)),
+      t: String(o.t || 'Treffen'), e: String(o.e || '📅'),
+      d: o.d.map(String).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)),
       h0: +o.h0, h1: +o.h1, st: +o.st,
       p: o.p.map(x => ({ n: String(x.n || '?'), s: unpack(x.s) })),
       fx: Array.isArray(o.fx) && o.fx.length === 3 ? o.fx.map(Number) : null
     };
-    if (!p.d.length || !(p.st > 0) || !(p.h1 > p.h0) || (p.h1 - p.h0) % p.st) return null;
+    if (!p.d.length || !p.p.length || !(p.st > 0) || !(p.h1 > p.h0) || (p.h1 - p.h0) % p.st) return null;
     return p;
   }
 
   let poll = null;
-  let fromLink = false;
-  const state = { draft: null, confirm: null };   // draft = { name, sel: Set, edit: bool }
+  /* state.draft = Eingabe der aktuellen Person:
+     { creator, edit, step 1–3, occ, title, name, days: Set(ISO), sel: Set("ISO|Zeile"), allowed: Set|null } */
+  const state = { draft: null, confirm: null, month: monthOf(todayIso()), scrollTl: false };
 
   function load() {
     const m = location.hash.match(/^#p=(.+)$/);
     if (m) {
-      try { const p = deserialize(b64dec(m[1])); if (p) { fromLink = true; return p; } } catch (e) { /* kaputter Link */ }
+      try { const p = deserialize(b64dec(m[1])); if (p) return p; } catch (e) { /* kaputter Link */ }
     }
     try { return deserialize(JSON.parse(localStorage.getItem(STORE_KEY))); } catch (e) { return null; }
   }
@@ -312,69 +301,15 @@
     }
     return set;
   }
-  // Wie weit ein Slot in der Kette gekommen ist (0 = schon bei Person 1 raus)
+  // Wie weit ein Slot in der Kette gekommen ist (0 = passt schon Person 1 nicht)
   function depth(i) {
     let k = 0;
     while (k < poll.p.length && poll.p[k].s.has(i)) k++;
     return k;
   }
-
-  /* ---------- Raster ---------- */
-  function visibleDaysRows(set) {
-    const R = ROWS();
-    let days = poll.d.map((_, i) => i), rows = [...Array(R).keys()];
-    if (set) {
-      const ds = new Set(), rs = new Set();
-      set.forEach(i => { ds.add(slotDay(i)); rs.add(slotRow(i)); });
-      days = days.filter(d => ds.has(d));
-      rows = rows.filter(r => rs.has(r));
-    }
-    return { days, rows };
-  }
-
-  function gridHTML(mode) {
-    const R = ROWS();
-    const editing = mode === 'edit';
-    const n = poll.p.length;
-    const allowed = editing ? state.draft.allowed : (n ? poll.p[0].s : null);
-    const { days, rows } = visibleDaysRows(allowed);
-    const fx = poll.fx;
-    let h = `<div class="grid-wrap${editing ? ' editing' : ''}"><table class="cal"><thead><tr><th></th>`;
-    for (const d of days) {
-      const iso = poll.d[d];
-      h += `<th><button type="button" class="hd${isWeekend(iso) ? ' we' : ''}" ${editing ? `data-col="${d}" title="Ganzen Tag umschalten"` : 'tabindex="-1"'}>${WD[toDate(iso).getDay()]}<small>${toDate(iso).getDate()}.${toDate(iso).getMonth() + 1}.</small></button></th>`;
-    }
-    h += '</tr></thead><tbody>';
-    for (const r of rows) {
-      const t = hhmm(poll.h0 + r * poll.st);
-      h += `<tr><th>${editing ? `<button type="button" class="hd" data-row="${r}" title="Ganze Zeile umschalten">${t}</button>` : t}</th>`;
-      for (const d of days) {
-        const i = d * R + r;
-        const label = dayShort(poll.d[d]) + ' ' + t;
-        if (editing) {
-          if (allowed && !allowed.has(i)) { h += `<td><span class="cell off" title="${label}: passt nicht allen vorher"></span></td>`; continue; }
-          const on = state.draft.sel.has(i);
-          h += `<td><button type="button" class="cell free${on ? ' on' : ''}" data-i="${i}" aria-pressed="${on}" aria-label="${label}"></button></td>`;
-        } else {
-          const k = n ? depth(i) : 0;
-          const isFx = fx && d === fx[0] && r >= fx[1] && r < fx[2];
-          let cls = 'off', style = '', tip;
-          if (!n || k === 0) tip = n ? 'passt ' + esc(poll.p[0].n) + ' nicht' : '';
-          else if (k === n) { cls = 'win'; tip = 'passt allen'; }
-          else { cls = 'part'; style = ` style="--d:${(0.15 + 0.5 * k / n).toFixed(2)}"`; tip = 'raus bei ' + esc(poll.p[k].n); }
-          h += `<td><span class="cell ${cls}${isFx ? ' fx' : ''}"${style} title="${label}${tip ? ': ' + tip : ''}">${cls === 'win' ? '✓' : ''}</span></td>`;
-        }
-      }
-      h += '</tr>';
-    }
-    return h + '</tbody></table></div>';
-  }
-
-  // Zusammenhängende Slots pro Tag zu Zeitspannen zusammenfassen
   function ranges(set) {
-    const R = ROWS(), out = [];
-    const sorted = [...set].sort((a, b) => a - b);
-    for (const i of sorted) {
+    const out = [];
+    for (const i of [...set].sort((a, b) => a - b)) {
       const d = slotDay(i), r = slotRow(i), last = out[out.length - 1];
       if (last && last.d === d && last.r1 === r) last.r1 = r + 1;
       else out.push({ d, r0: r, r1: r + 1 });
@@ -382,278 +317,468 @@
     return out;
   }
   const rangeText = g => dayLong(poll.d[g.d]) + ', ' + hhmm(poll.h0 + g.r0 * poll.st) + '–' + hhmm(poll.h0 + g.r1 * poll.st) + ' Uhr';
-  const durText = g => { const m = (g.r1 - g.r0) * poll.st; return m % 60 ? m + ' Min.' : (m / 60) + ' Std.'; };
+  const durText = g => { const m = (g.r1 - g.r0) * poll.st; return m % 60 ? (m >= 60 ? Math.floor(m / 60) + ' Std. ' : '') + (m % 60) + ' Min.' : (m / 60) + ' Std.'; };
+
+  /* ---------- Eingabe der aktuellen Person ---------- */
+  const dims = () => state.draft && state.draft.creator ? { h0: H0, h1: H1, st: ST } : { h0: poll.h0, h1: poll.h1, st: poll.st };
+  const draftRows = () => { const d = dims(); return (d.h1 - d.h0) / d.st; };
+
+  function slotAllowed(iso, r) {
+    const dr = state.draft;
+    if (dr.creator || !dr.allowed) return true;
+    const di = poll.d.indexOf(iso);
+    return di >= 0 && dr.allowed.has(di * ROWS() + r);
+  }
+  // Tage, die die aktuelle Person überhaupt anklicken kann
+  function freeDays() {
+    const dr = state.draft;
+    if (dr.creator) return null;                       // alle ab heute
+    if (!dr.allowed) return new Set(poll.d);
+    const s = new Set();
+    dr.allowed.forEach(i => s.add(poll.d[slotDay(i)]));
+    return s;
+  }
+  function dayIsFree(iso) {
+    const f = freeDays();
+    return f ? f.has(iso) : iso >= todayIso();
+  }
+  function monthBounds() {
+    if (state.draft && state.draft.creator) { const now = monthOf(todayIso()); return [now, shiftMonth(now, 12)]; }
+    const days = state.draft ? [...freeDays()].sort() : poll.d;
+    return [monthOf(days[0]), monthOf(days[days.length - 1])];
+  }
+
+  function startCreator() {
+    state.draft = { creator: true, edit: false, step: 1, occ: 0, title: '', name: '', days: new Set(), sel: new Set(), allowed: null };
+    state.month = monthOf(todayIso());
+  }
+  function startPerson(edit) {
+    const n = poll.p.length;
+    const dr = { creator: false, edit, step: edit ? 2 : 1, name: '', days: new Set(), sel: new Set(), allowed: allowedFor(edit ? n - 1 : n) };
+    if (edit) {
+      const last = poll.p[n - 1];
+      dr.name = last.n;
+      last.s.forEach(i => { const iso = poll.d[slotDay(i)]; dr.days.add(iso); dr.sel.add(iso + '|' + slotRow(i)); });
+    }
+    state.draft = dr;
+    state.month = monthOf([...freeDays()].sort()[0]);
+  }
+
+  /* ---------- Bausteine ---------- */
+  function monthHTML(mode) {
+    const pick = mode === 'pick';
+    const [y, m] = state.month.split('-').map(Number);
+    const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    const dim = new Date(y, m, 0).getDate();
+    const [lo, hi] = monthBounds();
+    const today = todayIso();
+    let remainByDay = null;
+    if (!pick && poll) {
+      remainByDay = {};
+      const rem = allowedFor(poll.p.length);
+      rem.forEach(i => { const iso = poll.d[slotDay(i)]; remainByDay[iso] = (remainByDay[iso] || 0) + 1; });
+    }
+    let h = `<div class="month${pick ? ' pick' : ''}"><div class="mhead">
+      <button type="button" class="mnav" data-act="mprev" aria-label="Vorheriger Monat" ${state.month <= lo ? 'disabled' : ''}>‹</button>
+      <b>${MONTHS[m - 1]} ${y}</b>
+      <button type="button" class="mnav" data-act="mnext" aria-label="Nächster Monat" ${state.month >= hi ? 'disabled' : ''}>›</button></div><div class="mgrid">`;
+    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((w, i) => {
+      h += pick ? `<button type="button" class="wd" data-wd="${(i + 1) % 7}" title="Alle ${WD_LONG[(i + 1) % 7]}e in diesem Monat umschalten">${w}</button>` : `<span class="wd">${w}</span>`;
+    });
+    for (let i = 0; i < offset; i++) h += '<span></span>';
+    for (let day = 1; day <= dim; day++) {
+      const iso = y + '-' + pad(m) + '-' + pad(day);
+      const cls = ['mday'];
+      if (iso === today) cls.push('today');
+      if (pick) {
+        const free = dayIsFree(iso), on = state.draft.days.has(iso);
+        cls.push(free ? 'free' : 'off');
+        if (on) cls.push('on');
+        h += free
+          ? `<button type="button" class="${cls.join(' ')}" data-day="${iso}" aria-pressed="${on}" aria-label="${dayLong(iso)}">${day}</button>`
+          : `<span class="${cls.join(' ')}" title="${iso < today ? 'liegt in der Vergangenheit' : 'passt schon jemandem vorher nicht'}">${day}</span>`;
+      } else {
+        const n = remainByDay[iso] || 0;
+        if (n) cls.push('win'); else if (poll.d.includes(iso)) cls.push('out'); else cls.push('off');
+        if (poll.fx && poll.d[poll.fx[0]] === iso) cls.push('fxday');
+        const tip = n ? plural(n, 'Zeitfenster passt', 'Zeitfenster passen') + ' allen' : poll.d.includes(iso) ? 'unterwegs rausgefallen' : '';
+        h += `<span class="${cls.join(' ')}"${tip ? ` title="${tip}"` : ''}>${day}${n ? `<small>${n}</small>` : ''}</span>`;
+      }
+    }
+    return h + '</div></div>';
+  }
+
+  // Raster mit Tagen als Spalten und Uhrzeiten als Zeilen
+  function timelineHTML(mode) {
+    const pick = mode === 'pick';
+    const d = pick ? dims() : { h0: poll.h0, st: poll.st };
+    const R = pick ? draftRows() : ROWS();
+    const n = poll ? poll.p.length : 0;
+    let days, r0 = 0, r1 = R - 1;
+    if (pick) {
+      days = [...state.draft.days].sort();
+      if (!state.draft.creator && state.draft.allowed) {
+        r0 = R; r1 = -1;
+        state.draft.allowed.forEach(i => { if (state.draft.days.has(poll.d[slotDay(i)])) { const r = slotRow(i); r0 = Math.min(r0, r); r1 = Math.max(r1, r); } });
+      }
+    } else {
+      days = poll.d;
+      r0 = R; r1 = -1;
+      poll.p[0].s.forEach(i => { const r = slotRow(i); r0 = Math.min(r0, r); r1 = Math.max(r1, r); });
+    }
+    let h = `<div class="tl-wrap${pick ? ' pick' : ''}" id="${pick ? 'tl-pick' : 'tl-view'}"><table class="tl"><thead><tr><th></th>`;
+    for (const iso of days) {
+      const dt = toDate(iso);
+      h += `<th><button type="button" class="hd${isWeekend(iso) ? ' we' : ''}" ${pick ? `data-col="${iso}" title="Ganzen Tag umschalten"` : 'tabindex="-1"'}>${WD[dt.getDay()]}<small>${dt.getDate()}.${dt.getMonth() + 1}.</small></button></th>`;
+    }
+    h += '</tr></thead><tbody>';
+    for (let r = r0; r <= r1; r++) {
+      const min = d.h0 + r * d.st, full = min % 60 === 0;
+      const tr = [full ? 'hr' : '', r === r0 ? 'first' : '', r === r1 ? 'last' : ''].filter(Boolean).join(' ');
+      const lbl = full || r === r0 ? hhmm(min) : '';
+      h += `<tr data-r="${r}" class="${tr}"><th>${pick && lbl ? `<button type="button" class="hd time" data-row="${r}" title="Diese Uhrzeit an allen Tagen umschalten">${lbl}</button>` : lbl}</th>`;
+      for (const iso of days) {
+        const label = dayShort(iso) + ' ' + hhmm(min);
+        if (pick) {
+          if (!slotAllowed(iso, r)) { h += `<td><span class="tcell off" title="${label}: passt schon jemandem vorher nicht"></span></td>`; continue; }
+          const k = iso + '|' + r, on = state.draft.sel.has(k);
+          h += `<td><button type="button" class="tcell free${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}" aria-label="${label}"></button></td>`;
+        } else {
+          const di = poll.d.indexOf(iso), i = di * R + r, k = depth(i);
+          const isFx = poll.fx && di === poll.fx[0] && r >= poll.fx[1] && r < poll.fx[2];
+          let cls = 'off', style = '', tip = 'passt ' + esc(poll.p[0].n) + ' nicht';
+          if (k === n) { cls = 'win'; tip = 'passt allen'; }
+          else if (k > 0) { cls = 'part'; style = ` style="--d:${(0.12 + 0.45 * k / n).toFixed(2)}"`; tip = 'raus bei ' + esc(poll.p[k].n); }
+          h += `<td><span class="tcell ${cls}${isFx ? ' fx' : ''}"${style} title="${label}: ${tip}"></span></td>`;
+        }
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table></div>';
+  }
+
+  function chainHTML(interactive) {
+    const n = poll.p.length;
+    let h = `<div class="chain"><span class="step start">${plural(poll.p[0] ? poll.d.length : 0, 'Tag', 'Tage')} zur Auswahl</span>`;
+    let acc = null;
+    poll.p.forEach((p, k) => {
+      acc = acc ? new Set([...acc].filter(x => p.s.has(x))) : new Set(p.s);
+      const isLast = k === n - 1;
+      h += `<span class="arrow">→</span><span class="step${acc.size ? '' : ' zero'}"><b>${esc(p.n)}</b><span class="cnt">${acc.size} übrig</span>${
+        isLast && interactive ? `<button class="act" data-act="edit" title="Eintrag ändern">✎</button><button class="act${state.confirm === 'del' ? ' confirm' : ''}" data-act="del" title="Eintrag zurücknehmen">${state.confirm === 'del' ? 'Zurücknehmen?' : '✕'}</button>` : ''
+      }</span>`;
+    });
+    return h + '</div>';
+  }
 
   /* ---------- Darstellung ---------- */
   function render() {
-    $('setup').hidden = !!poll;
-    $('poll').hidden = !poll;
-    if (!poll) return;
+    $('app').innerHTML = state.draft ? wizardHTML() : overviewHTML();
+    if (state.draft && state.draft.step === 3 && state.scrollTl) {
+      state.scrollTl = false;
+      const wrap = $('tl-pick');
+      const startRow = state.draft.creator ? (8 * 60 - H0) / ST : null;
+      const tr = startRow !== null && wrap && wrap.querySelector(`tr[data-r="${startRow}"]`);
+      if (tr) wrap.scrollTop = tr.offsetTop - wrap.querySelector('thead').offsetHeight;
+    }
+  }
 
+  function wizardHTML() {
+    const dr = state.draft;
+    const steps = ['Wer', 'Tage', 'Zeiten'];
+    let h = '';
+    if (poll) {
+      h += `<section class="panel"><div class="poll-title"><span class="emo">${esc(poll.e)}</span><div><h2>${esc(poll.t)}</h2>${chainHTML(false)}</div></div></section>`;
+    }
+    h += '<section class="panel"><div class="stepper">';
+    steps.forEach((s, i) => {
+      const n = i + 1, cls = n === dr.step ? 'cur' : n < dr.step ? 'done' : '';
+      if (i) h += '<span class="stp-line"></span>';
+      h += `<button type="button" class="stp ${cls}" ${n < dr.step ? `data-act="goto" data-step="${n}"` : 'tabindex="-1"'}><i>${n < dr.step ? '✓' : n}</i>${s}</button>`;
+    });
+    h += '</div>';
+
+    if (dr.step === 1) {
+      if (dr.creator) {
+        h += `<h2>Worum geht's?</h2><p class="hint" style="margin-bottom:12px">Einfach antippen.</p><div class="occ">${
+          OCCASIONS.map((o, i) => `<button type="button" class="${dr.occ === i ? 'on' : ''}" data-act="occ" data-i="${i}" aria-pressed="${dr.occ === i}"><span>${o[0]}</span>${o[1]}</button>`).join('')
+        }</div><input type="text" class="own-title" id="title-in" maxlength="60" placeholder="Eigener Titel (optional)" value="${esc(dr.title)}">`;
+        h += `<h3>Und wie heißt du?</h3>`;
+      } else {
+        h += `<h2>Wie heißt du?</h2><p class="hint" style="margin-bottom:12px">Damit die anderen sehen, wer schon eingetragen hat. Danach wird nur noch geklickt.</p>`;
+      }
+      h += `<input type="text" class="name" id="name-in" maxlength="30" placeholder="Dein Name" autocomplete="off" value="${esc(dr.name)}">`;
+    }
+
+    if (dr.step === 2) {
+      h += `<h2>Welche Tage gehen bei dir?</h2><p class="hint" style="margin-bottom:14px">${
+        dr.creator
+          ? 'Tage anklicken oder mit gedrückter Maus über mehrere streichen. Ein Klick auf einen Wochentag nimmt ihn im ganzen Monat dazu.'
+          : 'Nur die blauen Felder sind noch möglich, der Rest passt schon jemandem vorher nicht. Tippe die Tage an, die bei dir gehen.'
+      }</p>${monthHTML('pick')}
+      <p style="margin:12px 0 0"><span class="counter" id="day-count">${plural(dr.days.size, 'Tag', 'Tage')}</span> ausgewählt</p>
+      <div class="row" style="margin-top:10px">
+        ${dr.creator ? '' : `<button class="btn ghost" data-act="alldays">Alle möglichen Tage</button>`}
+        <button class="btn ghost" data-act="nodays">Auswahl leeren</button>
+        ${dr.creator ? '' : `<button class="btn ghost${state.confirm === 'nothing' ? ' danger' : ''}" data-act="nothing">${state.confirm === 'nothing' ? 'Sicher? Dann gibt es keinen Termin' : 'Bei mir geht kein Tag'}</button>`}
+      </div>`;
+      h += `<style>.pick .mday.free:not(.on){${dr.creator ? '' : 'background:#d5e4f1;'}}</style>`;
+    }
+
+    if (dr.step === 3) {
+      h += `<h2>Wann genau?</h2><p class="hint">${
+        dr.creator ? 'Male die Zeiten in die Tage, an denen es bei dir geht.' : 'Male die Zeiten an, die auch dir passen. Schraffierte Felder sind schon raus.'
+      } Klicken oder mit gedrückter Maus ziehen. Ein Klick auf Tag oder Uhrzeit nimmt die ganze Spalte oder Zeile.</p>
+      <div class="presets">${PRESETS.map(p => `<button class="btn ghost" data-act="preset" data-a="${p[1] * 60}" data-b="${p[2] * 60}">${p[0]}</button>`).join('')}
+        <button class="btn ghost" data-act="clear">Leeren</button></div>
+      ${timelineHTML('pick')}
+      <div class="legend"><span><i style="background:var(--blue)"></i>passt mir</span><span><i style="background:var(--slot)"></i>passt mir nicht</span>${dr.creator ? '' : '<span><i style="background:var(--hatch)"></i>schon vorher raus</span>'}</div>
+      <p style="margin:10px 0 0"><span class="counter" id="sel-count">${dr.sel.size}</span> Zeitfenster markiert</p>`;
+    }
+
+    const canCancel = !!poll;
+    const nextLabel = dr.step === 3 ? (dr.edit ? 'Änderung speichern ✓' : 'Fertig ✓') : 'Weiter →';
+    h += `<div class="wiz-bar">
+        ${canCancel ? '<button class="btn ghost" data-act="cancel">Abbrechen</button>' : ''}
+        <span class="spacer"></span>
+        ${dr.step > 1 ? '<button class="btn ghost" data-act="back">← Zurück</button>' : ''}
+        <button class="btn ${dr.step === 3 ? 'gold' : ''} big" data-act="next" id="next-btn" ${nextDisabled() ? 'disabled' : ''}>${nextLabel}</button>
+      </div><p class="msg" id="wiz-msg"></p></section>`;
+    return h;
+  }
+  function nextDisabled() {
+    const dr = state.draft;
+    if (dr.step === 2) return !dr.days.size;
+    if (dr.step === 3) return !dr.sel.size;
+    return false;
+  }
+
+  function overviewHTML() {
     const n = poll.p.length;
-    const remaining = allowedFor(n);           // null, solange niemand eingetragen hat
-    const remCount = remaining ? remaining.size : null;
+    const remaining = allowedFor(n);
+    const rem = remaining.size;
     const d0 = poll.d[0], d1 = poll.d[poll.d.length - 1];
-    const resetKey = 'reset';
-
-    $('head').innerHTML = `
-      <div class="row"><h2>${esc(poll.t)}</h2><span class="spacer"></span>
-        <button class="btn ghost${state.confirm === resetKey ? ' danger' : ''}" data-act="reset">${state.confirm === resetKey ? 'Wirklich alles löschen?' : 'Neue Terminfindung'}</button></div>
-      <div class="meta">${dayLong(d0)} bis ${dayLong(d1)} · ${hhmm(poll.h0)}–${hhmm(poll.h1)} Uhr · Raster ${poll.st} Min.</div>
+    let h = `<section class="panel">
+      <div class="row"><div class="poll-title"><span class="emo">${esc(poll.e)}</span><div><h2>${esc(poll.t)}</h2>
+        <p class="meta">${plural(poll.d.length, 'Tag', 'Tage')} zwischen ${dayShort(d0)} und ${dayShort(d1)}</p></div></div>
+        <span class="spacer"></span>
+        <button class="btn ghost${state.confirm === 'reset' ? ' danger' : ''}" data-act="reset">${state.confirm === 'reset' ? 'Wirklich alles löschen?' : 'Neue Terminfindung'}</button></div>
       <div class="share">
         <input type="text" id="share-link" readonly value="${esc(location.href)}" aria-label="Link zum Weitergeben">
-        <button class="btn ghost" data-act="copy" id="copy-btn">Link kopieren</button>
+        <button class="btn" data-act="copy">🔗 Link kopieren</button>
       </div>
-      <p class="hint">Den Link an die nächste Person schicken. Er enthält den aktuellen Stand, ein Server ist nicht nötig. Nach jedem Eintrag ändert sich der Link.</p>`;
+      <p class="hint" style="margin-top:8px">Den Link an die nächste Person schicken. Er enthält den aktuellen Stand, ein Server ist nicht nötig. Nach jedem Eintrag ändert sich der Link.</p>
+    </section>
+    <section class="panel"><p class="label">Reihenfolge</p>${chainHTML(true)}
+      <p class="hint" style="margin-top:8px">Ändern oder zurücknehmen lässt sich nur der letzte Eintrag. Alle danach haben ja schon auf dieser Grundlage gewählt.</p></section>`;
 
-    // Kette
-    let chain = `<div class="chain"><span class="step start">${plural(poll.d.length * ROWS(), 'Zeitfenster', 'Zeitfenster')}</span>`;
-    let acc = null;
-    poll.p.forEach((p, k) => {
-      const s = p.s;
-      acc = acc ? new Set([...acc].filter(x => s.has(x))) : new Set(s);
-      const isLast = k === n - 1;
-      const delKey = 'del';
-      chain += `<span class="arrow">→</span><span class="step${acc.size ? '' : ' zero'}"><b>${esc(p.n)}</b><span class="cnt">${acc.size} übrig</span>${
-        isLast && !state.draft ? `<button class="act" data-act="edit" title="Eintrag ändern">✎</button><button class="act${state.confirm === delKey ? ' confirm' : ''}" data-act="del" title="Eintrag zurücknehmen">${state.confirm === delKey ? 'Zurücknehmen?' : '✕'}</button>` : ''
-      }</span>`;
-    });
-    if (!n) chain += '<span class="arrow">→</span><span class="step start">noch niemand</span>';
-    $('chain').innerHTML = chain + '</div>';
+    if (poll.fx) h += `<div class="fixed"><span style="font-size:1.6rem">📌</span><div><div class="label" style="margin:0">Termin steht</div><strong>${rangeText({ d: poll.fx[0], r0: poll.fx[1], r1: poll.fx[2] })}</strong></div><span class="spacer"></span><button class="btn ghost" data-act="unfix">Festlegung aufheben</button></div>`;
 
-    // Festgelegter Termin
-    $('fixed').innerHTML = poll.fx ? `<div class="fixed"><span style="font-size:1.6rem">📌</span><div><div class="label" style="margin:0">Termin steht</div><strong>${rangeText({ d: poll.fx[0], r0: poll.fx[1], r1: poll.fx[2] })}</strong></div><span class="spacer"></span><button class="btn ghost" data-act="unfix">Festlegung aufheben</button></div>` : '';
+    h += '<section class="panel"><div class="status' + (rem ? ' win' : ' none') + '">';
+    if (!rem) h += `<div class="big-num">0</div><div><h2>Keine Überschneidung mehr</h2><p class="meta">Bei ${esc(poll.p[n - 1].n)} ist nichts mehr übrig geblieben. Den letzten Eintrag ändern oder neu starten.</p></div>`;
+    else if (poll.fx) h += `<div class="big-num">✓</div><div><h2>Fertig</h2><p class="meta">Der Termin steht. Wer noch dazukommen soll, kann erst nach „Festlegung aufheben“ eintragen.</p></div>`;
+    else h += `<div class="big-num">${rem}</div><div><h2>${plural(rem, 'Zeitfenster passt', 'Zeitfenster passen')} allen ${n}</h2><p class="meta">Die nächste Person sieht nur noch diese. Oder ihr legt unten direkt einen Termin fest.</p></div>
+      <span class="spacer"></span><button class="btn gold big" data-act="me">✋ Ich bin dran</button>`;
+    h += '</div></section>';
 
-    // Status
-    let st;
-    if (!n) st = `<div class="status"><div class="big">1.</div><div><h2>Wer fängt an?</h2><div class="meta">Die erste Person hat noch freie Wahl im ganzen Zeitraum.</div></div></div>`;
-    else if (remCount === 0) st = `<div class="status none"><div class="big">0</div><div><h2>Keine Überschneidung mehr</h2><div class="meta">Bei ${esc(poll.p[n - 1].n)} ist nichts mehr übrig geblieben. Entweder den letzten Eintrag ändern oder die Terminfindung neu starten, mit mehr Tagen oder Uhrzeiten.</div></div></div>`;
-    else if (poll.fx) st = `<div class="status win"><div class="big">✓</div><div><h2>Fertig</h2><div class="meta">Der Termin ist festgelegt. Wer noch dazukommen soll, kann erst wieder eintragen, wenn die Festlegung aufgehoben ist.</div></div></div>`;
-    else st = `<div class="status win"><div class="big">${remCount}</div><div><h2>${plural(remCount, 'Zeitfenster passt', 'Zeitfenster passen')} allen ${n}</h2><div class="meta">Die nächste Person sieht nur noch diese und streicht weiter zusammen. Oder ihr legt unten direkt einen Termin fest.</div></div></div>`;
-    $('status').innerHTML = st;
-    const canAdd = !state.draft && !poll.fx && remCount !== 0;
-    $('next-form').hidden = !canAdd;
-    $('status-panel').hidden = !!state.draft;
-    if (!canAdd) $('next-msg').hidden = true;
+    h += `<section class="panel"><h2>Übersicht</h2><p class="meta">Gelb passt allen. Je dunkler das Blau, desto länger hat sich die Zeit in der Kette gehalten.</p>
+      <div class="ov">${monthHTML('view')}${timelineHTML('view')}</div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>passt allen</span><span><i style="background:rgba(0,75,135,.35)"></i>unterwegs rausgefallen</span><span><i style="background:var(--hatch)"></i>passt ${esc(poll.p[0].n)} nicht</span></div></section>`;
 
-    // Editor
-    const ed = $('editor');
-    ed.hidden = !state.draft;
-    if (state.draft) {
-      const dr = state.draft;
-      const avail = dr.allowed ? dr.allowed.size : poll.d.length * ROWS();
-      const intro = dr.allowed
-        ? `Du siehst nur noch die ${plural(avail, 'Zeit', 'Zeiten')}, die allen vor dir passen. Markiere davon alles, was auch dir passt.`
-        : 'Du bist die erste Person. Markiere großzügig alle Zeiten, die dir passen – alle nach dir können nur noch daraus wählen.';
-      ed.innerHTML = `
-        <h2>Hallo ${esc(dr.name)}${dr.edit ? ' – Eintrag ändern' : ''}</h2>
-        <p class="meta" style="margin:0">${intro} Klicken oder mit gedrückter Maus über mehrere Felder ziehen. Ein Klick auf Tag oder Uhrzeit schaltet die ganze Spalte oder Zeile um.</p>
-        ${gridHTML('edit')}
-        <div class="legend"><span><i class="cell on" style="width:22px;height:14px"></i>passt mir</span><span><i style="border:2px solid var(--line);background:#fff"></i>passt mir nicht</span>${dr.allowed ? '<span><i class="cell off" style="width:22px;height:14px"></i>schon vorher raus</span>' : ''}</div>
-        <div class="editor-bar">
-          <span><span class="count" id="sel-count">${dr.sel.size}</span> von ${avail} markiert</span>
-          <span class="spacer"></span>
-          <button class="btn ghost" data-act="all">Alle</button>
-          <button class="btn ghost" data-act="none">Keine</button>
-          <button class="btn ghost" data-act="cancel">Abbrechen</button>
-          <button class="btn ghost${state.confirm === 'nothing' ? ' danger' : ''}" data-act="nothing">${state.confirm === 'nothing' ? 'Sicher? Dann gibt es keinen Termin' : 'Mir passt nichts davon'}</button>
-          <button class="btn gold" data-act="save">Speichern</button>
-        </div>
-        <p class="msg" id="ed-msg" hidden></p>`;
-    }
-
-    // Übersicht
-    const ov = $('overview');
-    ov.hidden = !!state.draft || !n;
-    if (!ov.hidden) {
-      ov.innerHTML = `<h2>Übersicht</h2><p class="meta" style="margin:0">Je dunkler, desto länger hat sich die Zeit in der Kette gehalten. Gelb passt allen.</p>
-        ${gridHTML('view')}
-        <div class="legend"><span><i class="cell win" style="width:22px;height:14px"></i>passt allen</span><span><i style="background:rgba(0,75,135,.4)"></i>unterwegs rausgefallen</span><span><i class="cell off" style="width:22px;height:14px"></i>passt ${esc(poll.p[0].n)} nicht</span></div>`;
-    }
-
-    // Ergebnis
-    const res = $('result');
-    res.hidden = !!state.draft || !remCount;
-    if (!res.hidden) {
+    if (rem) {
       const gs = ranges(remaining);
-      res.innerHTML = `<h2>Passt allen</h2><p class="meta" style="margin:0 0 10px">${plural(gs.length, 'Zeitspanne', 'Zeitspannen')}, aneinanderliegende Zeitfenster sind zusammengefasst.</p>
-        <ul class="slots">${gs.map(g => {
-          const isFx = poll.fx && poll.fx[0] === g.d && poll.fx[1] === g.r0 && poll.fx[2] === g.r1;
-          return `<li><b>${rangeText(g)}</b><span class="dur">${durText(g)}</span><span class="spacer"></span>${isFx ? '<strong>📌 festgelegt</strong>' : `<button class="btn ghost" data-act="fix" data-g="${g.d},${g.r0},${g.r1}">Festlegen</button>`}</li>`;
-        }).join('')}</ul>`;
+      h += `<section class="panel"><h2>Passt allen</h2><p class="meta" style="margin-bottom:10px">Aneinanderliegende Zeitfenster sind zusammengefasst.</p><ul class="slots">${gs.map(g => {
+        const isFx = poll.fx && poll.fx[0] === g.d && poll.fx[1] === g.r0 && poll.fx[2] === g.r1;
+        return `<li><b>${rangeText(g)}</b><span class="dur">${durText(g)}</span><span class="spacer"></span>${isFx ? '<strong>📌 festgelegt</strong>' : `<button class="btn ghost" data-act="fix" data-g="${g.d},${g.r0},${g.r1}">📌 Festlegen</button>`}</li>`;
+      }).join('')}</ul></section>`;
     }
+    return h;
   }
 
-  /* ---------- Einrichtung ---------- */
-  function initSetup() {
-    let opts = '';
-    for (let h = 0; h <= 24; h++) opts += `<option value="${h * 60}">${pad(h)}:00</option>`;
-    $('f-from').innerHTML = opts.replace('<option value="1440">24:00</option>', '');
-    $('f-to').innerHTML = opts.replace('<option value="0">00:00</option>', '');
-    $('f-from').value = 480;
-    $('f-to').value = 1200;
-    const t = new Date(); t.setDate(t.getDate() + 1);
-    $('f-start').value = isoOf(t);
-  }
-  $('setup-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const msg = $('setup-msg');
-    const title = $('f-title').value.trim();
-    const start = $('f-start').value;
-    const h0 = +$('f-from').value, st = +$('f-step').value;
-    let h1 = +$('f-to').value;
-    h1 = h0 + Math.floor((h1 - h0) / st) * st;
-    const err = !title ? 'Bitte einen Titel angeben.' : !start ? 'Bitte einen ersten Tag wählen.' : h1 <= h0 ? '„Bis“ muss mindestens ein Raster nach „Von“ liegen.' : '';
-    if (err) { msg.textContent = err; msg.hidden = false; return; }
-    const days = [], dt = toDate(start);
-    for (let i = 0; i < +$('f-days').value; i++) {
-      const iso = isoOf(dt);
-      if ($('f-we').checked || !isWeekend(iso)) days.push(iso);
-      dt.setDate(dt.getDate() + 1);
-    }
-    msg.hidden = true;
-    poll = { t: title, d: days, h0, h1, st, p: [], fx: null };
-    state.draft = null; state.confirm = null;
-    save(); render();
-    $('next-name').focus();
-  });
+  /* ---------- Schritte ---------- */
+  function showMsg(text) { const m = $('wiz-msg'); if (m) m.textContent = text; }
 
-  /* ---------- Eintragen ---------- */
-  $('next-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const name = $('next-name').value.trim();
-    const msg = $('next-msg');
-    if (!name) return;
-    if (poll.p.some(p => p.n.toLowerCase() === name.toLowerCase())) {
-      msg.textContent = name + ' hat schon eingetragen.'; msg.hidden = false; return;
+  function goNext() {
+    const dr = state.draft;
+    if (dr.step === 1) {
+      const name = dr.name.trim();
+      if (!name) { showMsg('Bitte kurz deinen Namen eingeben.'); $('name-in').focus(); return; }
+      const others = poll ? poll.p.slice(0, dr.edit ? -1 : undefined) : [];
+      if (others.some(p => p.n.toLowerCase() === name.toLowerCase())) { showMsg(name + ' hat schon eingetragen.'); return; }
+      dr.step = 2;
+    } else if (dr.step === 2) {
+      if (!dr.days.size) return;
+      dr.step = 3;
+      state.scrollTl = true;
+    } else {
+      if (!dr.sel.size) return;
+      commit(false);
+      return;
     }
-    msg.hidden = true;
-    $('next-name').value = '';
-    startDraft(name, new Set(), false);
-  });
-
-  function startDraft(name, sel, edit) {
-    const k = edit ? poll.p.length - 1 : poll.p.length;
-    state.draft = { name, sel, edit, allowed: allowedFor(k) };
     state.confirm = null;
     render();
-    $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  function commit(sel) {
-    const entry = { n: state.draft.name, s: sel };
-    if (state.draft.edit) poll.p[poll.p.length - 1] = entry; else poll.p.push(entry);
-    poll.fx = null;
-    state.draft = null;
-    save(); render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function updateCount() { const c = $('sel-count'); if (c) c.textContent = state.draft.sel.size; }
-  function setCell(btn, on) {
-    const i = +btn.dataset.i;
-    if (on) state.draft.sel.add(i); else state.draft.sel.delete(i);
-    btn.classList.toggle('on', on);
-    btn.setAttribute('aria-pressed', on);
-  }
-  function setMany(btns) {
-    const list = [...btns];
-    const on = !list.every(b => b.classList.contains('on'));
-    list.forEach(b => setCell(b, on));
-    updateCount();
+  function commit(nothing) {
+    const dr = state.draft;
+    const keyToIndex = (days, R) => k => { const [iso, r] = k.split('|'); return days.indexOf(iso) * R + Number(r); };
+    if (dr.creator) {
+      const days = [...new Set([...dr.sel].map(k => k.split('|')[0]))].sort();
+      const s = new Set([...dr.sel].map(keyToIndex(days, (H1 - H0) / ST)));
+      const occ = OCCASIONS[dr.occ];
+      poll = { t: dr.title.trim() || occ[1], e: occ[0], d: days, h0: H0, h1: H1, st: ST, p: [{ n: dr.name.trim(), s }], fx: null };
+    } else {
+      const s = nothing ? new Set() : new Set([...dr.sel].map(keyToIndex(poll.d, ROWS())).filter(i => !dr.allowed || dr.allowed.has(i)));
+      const entry = { n: dr.name.trim(), s };
+      if (dr.edit) poll.p[poll.p.length - 1] = entry; else poll.p.push(entry);
+      poll.fx = null;
+    }
+    state.draft = null;
+    state.confirm = null;
+    state.month = monthOf(poll.d[0]);
+    save();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Malen: gedrückt halten und über Felder ziehen (Maus und Touch)
+  /* ---------- Malen und Umschalten ---------- */
+  function setDay(el, on) {
+    const dr = state.draft, iso = el.dataset.day;
+    if (on) dr.days.add(iso);
+    else { dr.days.delete(iso); [...dr.sel].forEach(k => { if (k.startsWith(iso + '|')) dr.sel.delete(k); }); }
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', on);
+  }
+  function setSlot(el, on) {
+    const k = el.dataset.k;
+    if (on) state.draft.sel.add(k); else state.draft.sel.delete(k);
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', on);
+  }
+  const setPaintable = (el, on) => (el.dataset.day ? setDay : setSlot)(el, on);
+  function updateCounters() {
+    const dr = state.draft;
+    if ($('day-count')) $('day-count').textContent = plural(dr.days.size, 'Tag', 'Tage');
+    if ($('sel-count')) $('sel-count').textContent = dr.sel.size;
+    if ($('next-btn')) $('next-btn').disabled = nextDisabled();
+    showMsg('');
+  }
+  // Alle an, außer sie sind schon alle an, dann alle aus
+  function toggleMany(els) {
+    const list = [...els];
+    if (!list.length) return;
+    const on = !list.every(b => b.classList.contains('on'));
+    list.forEach(b => setPaintable(b, on));
+    updateCounters();
+  }
+
+  const PAINTABLE = '.pick .mday.free, .pick .tcell.free';
   let paint = null;
   document.addEventListener('pointerdown', e => {
-    const c = e.target.closest('.editing .cell.free');
+    const c = e.target.closest(PAINTABLE);
     if (!c || !state.draft || e.button > 0) return;
     e.preventDefault();
     paint = !c.classList.contains('on');
-    setCell(c, paint); updateCount();
+    setPaintable(c, paint);
+    updateCounters();
   });
   document.addEventListener('pointermove', e => {
     if (paint === null) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
-    const c = el && el.closest('.editing .cell.free');
-    if (c && c.classList.contains('on') !== paint) { setCell(c, paint); updateCount(); }
+    const c = el && el.closest(PAINTABLE);
+    if (c && c.classList.contains('on') !== paint) { setPaintable(c, paint); updateCounters(); }
   });
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { paint = null; }));
 
-  /* ---------- Klicks ---------- */
+  // Felder: Maus läuft über pointerdown, Tastatur (Enter/Leertaste) über click
   document.addEventListener('click', e => {
-    const cell = e.target.closest('.editing .cell.free');
-    if (cell) {               // Tastatur (Enter/Leertaste); Maus läuft über pointerdown
-      if (e.detail === 0) { setCell(cell, !cell.classList.contains('on')); updateCount(); }
-      e.stopPropagation();
-    }
+    const c = e.target.closest(PAINTABLE);
+    if (!c) return;
+    if (e.detail === 0) { setPaintable(c, !c.classList.contains('on')); updateCounters(); }
+    e.stopPropagation();
   }, true);
 
+  document.addEventListener('input', e => {
+    if (!state.draft) return;
+    if (e.target.id === 'name-in') { state.draft.name = e.target.value; showMsg(''); }
+    if (e.target.id === 'title-in') state.draft.title = e.target.value;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.target.id === 'name-in' || e.target.id === 'title-in')) { e.preventDefault(); goNext(); }
+    if (e.key === 'Escape' && state.confirm) { state.confirm = null; render(); }
+  });
+
   document.addEventListener('click', e => {
-    const col = e.target.closest('.editing [data-col]');
-    const row = e.target.closest('.editing [data-row]');
-    if (col || row) {
-      const pick = col
-        ? [...document.querySelectorAll('.editing .cell.free')].filter(b => slotDay(+b.dataset.i) === +col.dataset.col)
-        : [...document.querySelectorAll('.editing .cell.free')].filter(b => slotRow(+b.dataset.i) === +row.dataset.row);
-      if (pick.length) setMany(pick);
-      return;
-    }
+    const col = e.target.closest('.pick [data-col]');
+    if (col) { toggleMany(document.querySelectorAll(`.pick .tcell.free[data-k^="${col.dataset.col}|"]`)); return; }
+    const row = e.target.closest('.pick [data-row]');
+    if (row) { toggleMany(document.querySelectorAll(`.pick .tcell.free[data-k$="|${row.dataset.row}"]`)); return; }
+    const wd = e.target.closest('.pick [data-wd]');
+    if (wd) { toggleMany([...document.querySelectorAll('.pick .mday.free')].filter(b => toDate(b.dataset.day).getDay() === +wd.dataset.wd)); return; }
 
     const btn = e.target.closest('[data-act]');
     if (!btn) { if (state.confirm) { state.confirm = null; render(); } return; }
     const act = btn.dataset.act;
     const prev = state.confirm;
     state.confirm = null;
+    const dr = state.draft;
 
     switch (act) {
+      case 'occ': dr.occ = +btn.dataset.i; render(); break;
+      case 'next': goNext(); break;
+      case 'back': dr.step--; render(); break;
+      case 'goto': dr.step = +btn.dataset.step; render(); break;
+      case 'cancel': state.draft = null; state.month = monthOf(poll.d[0]); render(); break;
+      case 'mprev': state.month = shiftMonth(state.month, -1); render(); break;
+      case 'mnext': state.month = shiftMonth(state.month, 1); render(); break;
+      case 'alldays': freeDays().forEach(iso => dr.days.add(iso)); render(); break;
+      case 'nodays': dr.days.clear(); dr.sel.clear(); render(); break;
+      case 'nothing':
+        if (prev === 'nothing') commit(true);
+        else { state.confirm = 'nothing'; render(); }
+        break;
+      case 'preset': {
+        const a = +btn.dataset.a, b = +btn.dataset.b, d = dims();
+        document.querySelectorAll('.pick .tcell.free').forEach(el => {
+          const min = d.h0 + Number(el.dataset.k.split('|')[1]) * d.st;
+          if (min >= a && min < b) setSlot(el, true);
+        });
+        updateCounters();
+        break;
+      }
+      case 'clear': document.querySelectorAll('.pick .tcell.on').forEach(el => setSlot(el, false)); updateCounters(); break;
+      case 'me': startPerson(false); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => $('name-in') && $('name-in').focus(), 50); break;
+      case 'edit': startPerson(true); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+      case 'del':
+        if (prev === 'del') {
+          poll.p.pop(); poll.fx = null;
+          if (!poll.p.length) { poll = null; startCreator(); }
+          save();
+        } else state.confirm = 'del';
+        render();
+        break;
       case 'reset':
-        if (prev === 'reset') { poll = null; state.draft = null; save(); render(); initSetup(); $('f-title').value = ''; }
-        else { state.confirm = 'reset'; render(); }
+        if (prev === 'reset') { poll = null; save(); startCreator(); }
+        else state.confirm = 'reset';
+        render();
         break;
       case 'copy': {
         const inp = $('share-link');
-        const done = () => { btn.textContent = 'Kopiert ✓'; setTimeout(() => { btn.textContent = 'Link kopieren'; }, 1800); };
-        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); });
+        const done = () => { btn.textContent = 'Kopiert ✓'; setTimeout(() => { btn.textContent = '🔗 Link kopieren'; }, 1800); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(inp.value).then(done, () => inp.select());
         else { inp.select(); try { document.execCommand('copy'); done(); } catch (err) { /* markiert, Strg+C reicht */ } }
         break;
       }
-      case 'edit': startDraft(poll.p[poll.p.length - 1].n, new Set(poll.p[poll.p.length - 1].s), true); break;
-      case 'del':
-        if (prev === 'del') { poll.p.pop(); poll.fx = null; save(); }
-        else state.confirm = 'del';
-        render();
-        break;
-      case 'all': setMany(document.querySelectorAll('.editing .cell.free:not(.on)')); break;
-      case 'none': document.querySelectorAll('.editing .cell.free.on').forEach(b => setCell(b, false)); updateCount(); break;
-      case 'cancel': state.draft = null; render(); break;
-      case 'nothing':
-        if (prev === 'nothing') commit(new Set());
-        else { state.confirm = 'nothing'; render(); }
-        break;
-      case 'save':
-        if (!state.draft.sel.size) {
-          const m = $('ed-msg');
-          m.textContent = 'Nichts markiert. Wenn dir wirklich nichts passt, nimm „Mir passt nichts davon“.';
-          m.hidden = false;
-          return;
-        }
-        commit(new Set(state.draft.sel));
-        break;
       case 'fix': poll.fx = btn.dataset.g.split(',').map(Number); save(); render(); break;
       case 'unfix': poll.fx = null; save(); render(); break;
     }
   });
 
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && state.confirm) { state.confirm = null; render(); }
-  });
-
   /* ---------- Start ---------- */
-  initSetup();
   poll = load();
-  if (poll && !fromLink) save();   // Link in der Adresszeile auf den gespeicherten Stand bringen
-  if (fromLink) localStorage.setItem(STORE_KEY, JSON.stringify(serialize(poll)));
+  if (poll) { save(); state.month = monthOf(poll.d[0]); }   // Link und lokale Kopie auf denselben Stand bringen
+  else startCreator();
   render();
 </script>
 </body>

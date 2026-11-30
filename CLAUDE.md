@@ -16,7 +16,11 @@ The repo is pushed to GitHub (`origin` → `KingJashugan/testseite`). Pages ofte
 
 ## Pages
 
-- `index.html`: Start page. Shows an inline-SVG stick figure that waves both arms (CSS `@keyframes` on the `.arm` / `.arm-left` groups, each with its own `transform-origin` at the shoulder) and holds a simplified Bundesbank flag. It links to `vokabeln.html` and `urlaub.html`.
+- `index.html`: Start page. Shows an inline-SVG stick figure that waves both arms (CSS `@keyframes` on the `.arm` / `.arm-left` groups, each with its own `transform-origin` at the shoulder) and holds a simplified Bundesbank flag. It links to `vokabeln.html`, `urlaub.html` and `termine.html`.
+- `termine.html`: Shared scheduling where the options narrow step by step. Person 1 marks free slots in a day × time grid. Each later person only sees (and can only pick from) the intersection of everyone before them.
+  - **Data**: one `poll` object: `t` title, `d` ISO dates, `h0`/`h1` start/end in minutes, `st` slot length, `p` = `[{ n: name, s: Set of slot indices }]`, `fx` = fixed appointment `[day, rowFrom, rowTo)`. Slot index = `day * rows + row`.
+  - **Sharing**: no backend. The whole state is serialized (slot sets packed as `"3-10,15"`, then base64url) into the URL hash `#p=…`, which is updated on every save. People pass the link on. `localStorage` key `tf-poll` keeps a local copy, and a link in the hash wins over it.
+  - Only the last entry can be edited or removed, because later people chose based on it. Painting works by pointer drag (`pointerdown`/`pointermove` + `elementFromPoint`); clicking a day or time header toggles that column or row. Two-click confirms via `state.confirm`.
 - `urlaub.html`: Compares holiday destinations (Ostsee, Mallorca, Gardasee, Türkische Riviera, Tirol). Same single-file pattern as the vocabulary trainer:
   - **Data**: `DESTINATIONS` (built-in places) and `ASPECTS` (rated categories) at the top of the script. `SCENES` holds one inline-SVG illustration per `scene` key. Custom places pick one of the generic scenes `strand`, `berge`, `see`, `stadt`.
   - **State/persistence**: `localStorage` keys `ur-users`, `ur-current`, `ur-ratings` (`ratings[userId][destId][aspectId]` = 1–5) and `ur-custom` (places added through the form). Ranking = mean of the per-aspect averages over all people.

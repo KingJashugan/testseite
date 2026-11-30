@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemeinsame Terminfindung</title>
+  <style>
+    :root {
+      --bg: #e8f0f7;
+      --ink: #1a3a5c;
+      --ink-soft: #4a6680;
+      --blue: #004b87;
+      --gold: #f1c40f;
+      --gold-soft: #fdf3c4;
+      --line: #c9d8e6;
+      --bad: #c0392b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    [hidden] { display: none !important; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 56px; }
+    a.back { color: var(--ink-soft); text-decoration: none; font-size: .95rem; }
+    a.back:hover { text-decoration: underline; }
+    header h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: .4rem 0 .2rem; }
+    header p { margin: 0 0 1.2rem; color: var(--ink-soft); max-width: 66ch; }
+    h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
+
+    .panel { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(26,58,92,.12); margin-bottom: 16px; }
+    .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 8px; font-weight: 600; }
+    .hint { font-size: .86rem; color: var(--ink-soft); margin: 8px 0 0; }
+    .msg { color: var(--bad); font-weight: 600; margin: 8px 0 0; }
+
+    button, input, select { font: inherit; color: inherit; }
+    .btn {
+      border: 0; background: var(--ink); color: #fff; font-weight: 600;
+      padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    }
+    .btn:hover { background: var(--blue); }
+    .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); padding: 6px 14px; }
+    .btn.ghost:hover { border-color: var(--blue); background: #f3f8fc; }
+    .btn.gold { background: var(--gold); color: var(--ink); }
+    .btn.gold:hover { background: #f5d33e; }
+    .btn.danger, .btn.ghost.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+    input[type=text], input[type=date], select {
+      border: 2px solid var(--line); border-radius: 10px; padding: 7px 10px; background: #fff; width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--blue); }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .spacer { flex: 1; }
+
+    /* Einrichtung */
+    .setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 12px 0; }
+    .setup-grid label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
+    .setup-grid .wide { grid-column: 1 / -1; }
+    .check { display: flex !important; align-items: center; gap: 8px; font-weight: 600; }
+    .check input { width: 18px; height: 18px; }
+
+    /* Kopf der Terminfindung */
+    .poll-head h2 { font-size: 1.6rem; }
+    .meta { color: var(--ink-soft); font-size: .92rem; }
+    .share { display: flex; gap: 8px; margin-top: 12px; }
+    .share input { font-size: .82rem; color: var(--ink-soft); }
+
+    /* Kette der Personen */
+    .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .step {
+      display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); border-radius: 999px;
+      padding: 4px 6px 4px 12px; background: #fff;
+    }
+    .step b { font-weight: 700; }
+    .step .cnt { font-size: .8rem; background: var(--bg); border-radius: 99px; padding: 1px 8px; color: var(--ink-soft); }
+    .step.zero .cnt { background: #f8d7d3; color: var(--bad); }
+    .step .act { border: 0; background: transparent; cursor: pointer; padding: 2px 6px; border-radius: 99px; color: var(--ink-soft); font-size: .85rem; }
+    .step .act:hover { background: var(--bg); color: var(--ink); }
+    .step .act.confirm { background: var(--bad); color: #fff; }
+    .step.start { padding-right: 12px; color: var(--ink-soft); border-style: dashed; }
+    .arrow { color: var(--ink-soft); font-size: 1.1rem; }
+
+    /* Status */
+    .status { display: flex; gap: 16px; align-items: center; }
+    .big { font-size: 2.6rem; font-weight: 800; line-height: 1; min-width: 3.2rem; text-align: center; }
+    .status.win .big { color: var(--blue); }
+    .status.none .big { color: var(--bad); }
+    .fixed {
+      background: var(--gold-soft); border: 2px solid var(--gold); border-radius: 14px; padding: 14px 16px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
+    }
+    .fixed strong { font-size: 1.2rem; }
+
+    .next-form { display: flex; gap: 8px; max-width: 460px; margin-top: 10px; }
+
+    /* Kalender-Raster */
+    .grid-wrap { overflow: auto; max-height: 72vh; border-radius: 10px; margin-top: 12px; }
+    table.cal { border-collapse: separate; border-spacing: 3px; margin: 0 auto 0 0; }
+    .cal th { font-weight: 600; font-size: .82rem; white-space: nowrap; background: #fff; }
+    .cal thead th { position: sticky; top: 0; z-index: 2; padding: 0 0 4px; }
+    .cal tbody th { position: sticky; left: 0; z-index: 1; padding: 0 6px 0 0; text-align: right; color: var(--ink-soft); }
+    .cal thead th:first-child { left: 0; z-index: 3; }
+    .hd {
+      border: 0; background: transparent; cursor: default; width: 100%; padding: 4px 2px; border-radius: 8px; line-height: 1.2;
+    }
+    .hd small { display: block; font-weight: 400; color: var(--ink-soft); }
+    .hd.we { color: var(--blue); }
+    .editing .hd { cursor: pointer; }
+    .editing .hd:hover { background: var(--bg); }
+    .cell {
+      display: block; width: 62px; height: 26px; border-radius: 6px; border: 2px solid var(--line);
+      background: #fff; padding: 0; cursor: default; font-size: .72rem; color: var(--ink-soft);
+      text-align: center; line-height: 22px;
+    }
+    .editing .cell.free { cursor: pointer; touch-action: none; }
+    .editing .cell.free:hover { border-color: var(--blue); }
+    .cell.on { background: var(--blue); border-color: var(--blue); }
+    .cell.off {
+      border-color: transparent;
+      background: repeating-linear-gradient(135deg, #eef3f8 0 5px, #e2eaf2 5px 10px);
+    }
+    .cell.part { border-color: transparent; background: rgba(0, 75, 135, var(--d)); }
+    .cell.win { background: var(--gold); border-color: #d4a90a; color: var(--ink); font-weight: 700; }
+    .cell.fx { outline: 3px solid var(--ink); outline-offset: -1px; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--ink-soft); margin-top: 10px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { display: inline-block; width: 22px; height: 14px; border-radius: 4px; }
+
+    .editor-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .count { font-weight: 700; }
+
+    /* Ergebnis */
+    .slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .slots li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--gold-soft); }
+    .slots li b { min-width: 9rem; }
+    .slots .dur { color: var(--ink-soft); font-size: .88rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Zur Startseite</a>
+    <h1>📅 Gemeinsame Terminfindung</h1>
+    <p>Die erste Person markiert alle Zeiten, die ihr passen. Jede weitere Person sieht nur noch das, was allen davor gepasst hat, und streicht weiter zusammen. So bleibt am Ende nur übrig, was wirklich für alle geht.</p>
+  </header>
+
+  <!-- Einrichtung: statisch, damit Eingaben beim Neuzeichnen erhalten bleiben -->
+  <section id="setup" class="panel" hidden>
+    <h2>Neue Terminfindung anlegen</h2>
+    <form id="setup-form">
+      <div class="setup-grid">
+        <label class="wide">Worum geht es?
+          <input type="text" id="f-title" maxlength="80" placeholder="z. B. Grillabend im Hof" required>
+        </label>
+        <label>Erster Tag
+          <input type="date" id="f-start" required>
+        </label>
+        <label>Zeitraum
+          <select id="f-days">
+            <option value="7">1 Woche</option>
+            <option value="14" selected>2 Wochen</option>
+            <option value="21">3 Wochen</option>
+            <option value="28">4 Wochen</option>
+          </select>
+        </label>
+        <label>Von
+          <select id="f-from"></select>
+        </label>
+        <label>Bis
+          <select id="f-to"></select>
+        </label>
+        <label>Raster
+          <select id="f-step">
+            <option value="30">30 Minuten</option>
+            <option value="60" selected>1 Stunde</option>
+            <option value="120">2 Stunden</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="f-we" checked> Wochenenden mit anbieten</label>
+      </div>
+      <button class="btn" type="submit">Terminfindung starten</button>
+      <p class="msg" id="setup-msg" hidden></p>
+    </form>
+  </section>
+
+  <div id="poll" hidden>
+    <section class="panel poll-head" id="head"></section>
+    <section class="panel">
+      <p class="label">Reihenfolge</p>
+      <div id="chain"></div>
+      <p class="hint">Ändern oder zurücknehmen lässt sich nur der letzte Eintrag. Alle danach haben ja schon auf dieser Grundlage gewählt.</p>
+    </section>
+    <div id="fixed"></div>
+    <section class="panel" id="status-panel">
+      <div id="status"></div>
+      <!-- Nächste Person: statisches Formular -->
+      <form id="next-form" class="next-form" hidden>
+        <input type="text" id="next-name" maxlength="30" placeholder="Dein Name" autocomplete="off" required>
+        <button class="btn" type="submit">Ich trage ein</button>
+      </form>
+      <p class="msg" id="next-msg" hidden></p>
+    </section>
+    <section class="panel" id="editor" hidden></section>
+    <section class="panel" id="overview" hidden></section>
+    <section class="panel" id="result" hidden></section>
+  </div>
+</div>
+
+<script>
+  /* ---------- Hilfsfunktionen ---------- */
+  const STORE_KEY = 'tf-poll';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const hhmm = min => pad(Math.floor(min / 60)) + ':' + pad(min % 60);
+  const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const toDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+  const isoOf = dt => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+  const dayShort = iso => { const d = toDate(iso); return WD[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+  const dayLong = iso => { const d = toDate(iso); return WD_LONG[d.getDay()] + ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+  const isWeekend = iso => [0, 6].includes(toDate(iso).getDay());
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+  // Indexmengen kompakt als "3-10,15,20-22" speichern (kurze Links)
+  function pack(set) {
+    const a = [...set].sort((x, y) => x - y), out = [];
+    for (let i = 0; i < a.length; i++) {
+      let j = i;
+      while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++;
+      out.push(i === j ? String(a[i]) : a[i] + '-' + a[j]);
+      i = j;
+    }
+    return out.join(',');
+  }
+  function unpack(str) {
+    const set = new Set();
+    if (!str) return set;
+    for (const part of String(str).split(',')) {
+      const [a, b] = part.split('-').map(Number);
+      if (!Number.isInteger(a)) continue;
+      for (let i = a; i <= (Number.isInteger(b) ? b : a); i++) set.add(i);
+    }
+    return set;
+  }
+  function b64enc(obj) {
+    let s = '';
+    new TextEncoder().encode(JSON.stringify(obj)).forEach(c => { s += String.fromCharCode(c); });
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64dec(text) {
+    const s = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))));
+  }
+
+  /* ---------- Datenmodell ----------
+     poll = { t: Titel, d: [ISO-Tage], h0/h1: Start/Ende in Minuten, st: Raster in Minuten,
+              p: [{ n: Name, s: Set(Slot-Indizes) }], fx: [Tag, ZeileVon, ZeileBis) oder null }
+     Slot-Index = Tag * Zeilen + Zeile */
+  function serialize(p) {
+    return { v: 1, t: p.t, d: p.d, h0: p.h0, h1: p.h1, st: p.st, p: p.p.map(x => ({ n: x.n, s: pack(x.s) })), fx: p.fx };
+  }
+  function deserialize(o) {
+    if (!o || !Array.isArray(o.d) || !o.d.length || !Array.isArray(o.p)) return null;
+    const p = {
+      t: String(o.t || 'Terminfindung'), d: o.d.map(String).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)),
+      h0: +o.h0, h1: +o.h1, st: +o.st,
+      p: o.p.map(x => ({ n: String(x.n || '?'), s: unpack(x.s) })),
+      fx: Array.isArray(o.fx) && o.fx.length === 3 ? o.fx.map(Number) : null
+    };
+    if (!p.d.length || !(p.st > 0) || !(p.h1 > p.h0) || (p.h1 - p.h0) % p.st) return null;
+    return p;
+  }
+
+  let poll = null;
+  let fromLink = false;
+  const state = { draft: null, confirm: null };   // draft = { name, sel: Set, edit: bool }
+
+  function load() {
+    const m = location.hash.match(/^#p=(.+)$/);
+    if (m) {
+      try { const p = deserialize(b64dec(m[1])); if (p) { fromLink = true; return p; } } catch (e) { /* kaputter Link */ }
+    }
+    try { return deserialize(JSON.parse(localStorage.getItem(STORE_KEY))); } catch (e) { return null; }
+  }
+  function save() {
+    if (poll) {
+      const data = serialize(poll);
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      history.replaceState(null, '', '#p=' + b64enc(data));
+    } else {
+      localStorage.removeItem(STORE_KEY);
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+
+  const ROWS = () => (poll.h1 - poll.h0) / poll.st;
+  const slotDay = i => Math.floor(i / ROWS());
+  const slotRow = i => i % ROWS();
+
+  // Was Person k noch auswählen darf: Schnittmenge aller davor (null = alles)
+  function allowedFor(k) {
+    let set = null;
+    for (let i = 0; i < k; i++) {
+      const s = poll.p[i].s;
+      set = set ? new Set([...set].filter(x => s.has(x))) : new Set(s);
+    }
+    return set;
+  }
+  // Wie weit ein Slot in der Kette gekommen ist (0 = schon bei Person 1 raus)
+  function depth(i) {
+    let k = 0;
+    while (k < poll.p.length && poll.p[k].s.has(i)) k++;
+    return k;
+  }
+
+  /* ---------- Raster ---------- */
+  function visibleDaysRows(set) {
+    const R = ROWS();
+    let days = poll.d.map((_, i) => i), rows = [...Array(R).keys()];
+    if (set) {
+      const ds = new Set(), rs = new Set();
+      set.forEach(i => { ds.add(slotDay(i)); rs.add(slotRow(i)); });
+      days = days.filter(d => ds.has(d));
+      rows = rows.filter(r => rs.has(r));
+    }
+    return { days, rows };
+  }
+
+  function gridHTML(mode) {
+    const R = ROWS();
+    const editing = mode === 'edit';
+    const n = poll.p.length;
+    const allowed = editing ? state.draft.allowed : (n ? poll.p[0].s : null);
+    const { days, rows } = visibleDaysRows(allowed);
+    const fx = poll.fx;
+    let h = `<div class="grid-wrap${editing ? ' editing' : ''}"><table class="cal"><thead><tr><th></th>`;
+    for (const d of days) {
+      const iso = poll.d[d];
+      h += `<th><button type="button" class="hd${isWeekend(iso) ? ' we' : ''}" ${editing ? `data-col="${d}" title="Ganzen Tag umschalten"` : 'tabindex="-1"'}>${WD[toDate(iso).getDay()]}<small>${toDate(iso).getDate()}.${toDate(iso).getMonth() + 1}.</small></button></th>`;
+    }
+    h += '</tr></thead><tbody>';
+    for (const r of rows) {
+      const t = hhmm(poll.h0 + r * poll.st);
+      h += `<tr><th>${editing ? `<button type="button" class="hd" data-row="${r}" title="Ganze Zeile umschalten">${t}</button>` : t}</th>`;
+      for (const d of days) {
+        const i = d * R + r;
+        const label = dayShort(poll.d[d]) + ' ' + t;
+        if (editing) {
+          if (allowed && !allowed.has(i)) { h += `<td><span class="cell off" title="${label}: passt nicht allen vorher"></span></td>`; continue; }
+          const on = state.draft.sel.has(i);
+          h += `<td><button type="button" class="cell free${on ? ' on' : ''}" data-i="${i}" aria-pressed="${on}" aria-label="${label}"></button></td>`;
+        } else {
+          const k = n ? depth(i) : 0;
+          const isFx = fx && d === fx[0] && r >= fx[1] && r < fx[2];
+          let cls = 'off', style = '', tip;
+          if (!n || k === 0) tip = n ? 'passt ' + esc(poll.p[0].n) + ' nicht' : '';
+          else if (k === n) { cls = 'win'; tip = 'passt allen'; }
+          else { cls = 'part'; style = ` style="--d:${(0.15 + 0.5 * k / n).toFixed(2)}"`; tip = 'raus bei ' + esc(poll.p[k].n); }
+          h += `<td><span class="cell ${cls}${isFx ? ' fx' : ''}"${style} title="${label}${tip ? ': ' + tip : ''}">${cls === 'win' ? '✓' : ''}</span></td>`;
+        }
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table></div>';
+  }
+
+  // Zusammenhängende Slots pro Tag zu Zeitspannen zusammenfassen
+  function ranges(set) {
+    const R = ROWS(), out = [];
+    const sorted = [...set].sort((a, b) => a - b);
+    for (const i of sorted) {
+      const d = slotDay(i), r = slotRow(i), last = out[out.length - 1];
+      if (last && last.d === d && last.r1 === r) last.r1 = r + 1;
+      else out.push({ d, r0: r, r1: r + 1 });
+    }
+    return out;
+  }
+  const rangeText = g => dayLong(poll.d[g.d]) + ', ' + hhmm(poll.h0 + g.r0 * poll.st) + '–' + hhmm(poll.h0 + g.r1 * poll.st) + ' Uhr';
+  const durText = g => { const m = (g.r1 - g.r0) * poll.st; return m % 60 ? m + ' Min.' : (m / 60) + ' Std.'; };
+
+  /* ---------- Darstellung ---------- */
+  function render() {
+    $('setup').hidden = !!poll;
+    $('poll').hidden = !poll;
+    if (!poll) return;
+
+    const n = poll.p.length;
+    const remaining = allowedFor(n);           // null, solange niemand eingetragen hat
+    const remCount = remaining ? remaining.size : null;
+    const d0 = poll.d[0], d1 = poll.d[poll.d.length - 1];
+    const resetKey = 'reset';
+
+    $('head').innerHTML = `
+      <div class="row"><h2>${esc(poll.t)}</h2><span class="spacer"></span>
+        <button class="btn ghost${state.confirm === resetKey ? ' danger' : ''}" data-act="reset">${state.confirm === resetKey ? 'Wirklich alles löschen?' : 'Neue Terminfindung'}</button></div>
+      <div class="meta">${dayLong(d0)} bis ${dayLong(d1)} · ${hhmm(poll.h0)}–${hhmm(poll.h1)} Uhr · Raster ${poll.st} Min.</div>
+      <div class="share">
+        <input type="text" id="share-link" readonly value="${esc(location.href)}" aria-label="Link zum Weitergeben">
+        <button class="btn ghost" data-act="copy" id="copy-btn">Link kopieren</button>
+      </div>
+      <p class="hint">Den Link an die nächste Person schicken. Er enthält den aktuellen Stand, ein Server ist nicht nötig. Nach jedem Eintrag ändert sich der Link.</p>`;
+
+    // Kette
+    let chain = `<div class="chain"><span class="step start">${plural(poll.d.length * ROWS(), 'Zeitfenster', 'Zeitfenster')}</span>`;
+    let acc = null;
+    poll.p.forEach((p, k) => {
+      const s = p.s;
+      acc = acc ? new Set([...acc].filter(x => s.has(x))) : new Set(s);
+      const isLast = k === n - 1;
+      const delKey = 'del';
+      chain += `<span class="arrow">→</span><span class="step${acc.size ? '' : ' zero'}"><b>${esc(p.n)}</b><span class="cnt">${acc.size} übrig</span>${
+        isLast && !state.draft ? `<button class="act" data-act="edit" title="Eintrag ändern">✎</button><button class="act${state.confirm === delKey ? ' confirm' : ''}" data-act="del" title="Eintrag zurücknehmen">${state.confirm === delKey ? 'Zurücknehmen?' : '✕'}</button>` : ''
+      }</span>`;
+    });
+    if (!n) chain += '<span class="arrow">→</span><span class="step start">noch niemand</span>';
+    $('chain').innerHTML = chain + '</div>';
+
+    // Festgelegter Termin
+    $('fixed').innerHTML = poll.fx ? `<div class="fixed"><span style="font-size:1.6rem">📌</span><div><div class="label" style="margin:0">Termin steht</div><strong>${rangeText({ d: poll.fx[0], r0: poll.fx[1], r1: poll.fx[2] })}</strong></div><span class="spacer"></span><button class="btn ghost" data-act="unfix">Festlegung aufheben</button></div>` : '';
+
+    // Status
+    let st;
+    if (!n) st = `<div class="status"><div class="big">1.</div><div><h2>Wer fängt an?</h2><div class="meta">Die erste Person hat noch freie Wahl im ganzen Zeitraum.</div></div></div>`;
+    else if (remCount === 0) st = `<div class="status none"><div class="big">0</div><div><h2>Keine Überschneidung mehr</h2><div class="meta">Bei ${esc(poll.p[n - 1].n)} ist nichts mehr übrig geblieben. Entweder den letzten Eintrag ändern oder die Terminfindung neu starten, mit mehr Tagen oder Uhrzeiten.</div></div></div>`;
+    else if (poll.fx) st = `<div class="status win"><div class="big">✓</div><div><h2>Fertig</h2><div class="meta">Der Termin ist festgelegt. Wer noch dazukommen soll, kann erst wieder eintragen, wenn die Festlegung aufgehoben ist.</div></div></div>`;
+    else st = `<div class="status win"><div class="big">${remCount}</div><div><h2>${plural(remCount, 'Zeitfenster passt', 'Zeitfenster passen')} allen ${n}</h2><div class="meta">Die nächste Person sieht nur noch diese und streicht weiter zusammen. Oder ihr legt unten direkt einen Termin fest.</div></div></div>`;
+    $('status').innerHTML = st;
+    const canAdd = !state.draft && !poll.fx && remCount !== 0;
+    $('next-form').hidden = !canAdd;
+    $('status-panel').hidden = !!state.draft;
+    if (!canAdd) $('next-msg').hidden = true;
+
+    // Editor
+    const ed = $('editor');
+    ed.hidden = !state.draft;
+    if (state.draft) {
+      const dr = state.draft;
+      const avail = dr.allowed ? dr.allowed.size : poll.d.length * ROWS();
+      const intro = dr.allowed
+        ? `Du siehst nur noch die ${plural(avail, 'Zeit', 'Zeiten')}, die allen vor dir passen. Markiere davon alles, was auch dir passt.`
+        : 'Du bist die erste Person. Markiere großzügig alle Zeiten, die dir passen – alle nach dir können nur noch daraus wählen.';
+      ed.innerHTML = `
+        <h2>Hallo ${esc(dr.name)}${dr.edit ? ' – Eintrag ändern' : ''}</h2>
+        <p class="meta" style="margin:0">${intro} Klicken oder mit gedrückter Maus über mehrere Felder ziehen. Ein Klick auf Tag oder Uhrzeit schaltet die ganze Spalte oder Zeile um.</p>
+        ${gridHTML('edit')}
+        <div class="legend"><span><i class="cell on" style="width:22px;height:14px"></i>passt mir</span><span><i style="border:2px solid var(--line);background:#fff"></i>passt mir nicht</span>${dr.allowed ? '<span><i class="cell off" style="width:22px;height:14px"></i>schon vorher raus</span>' : ''}</div>
+        <div class="editor-bar">
+          <span><span class="count" id="sel-count">${dr.sel.size}</span> von ${avail} markiert</span>
+          <span class="spacer"></span>
+          <button class="btn ghost" data-act="all">Alle</button>
+          <button class="btn ghost" data-act="none">Keine</button>
+          <button class="btn ghost" data-act="cancel">Abbrechen</button>
+          <button class="btn ghost${state.confirm === 'nothing' ? ' danger' : ''}" data-act="nothing">${state.confirm === 'nothing' ? 'Sicher? Dann gibt es keinen Termin' : 'Mir passt nichts davon'}</button>
+          <button class="btn gold" data-act="save">Speichern</button>
+        </div>
+        <p class="msg" id="ed-msg" hidden></p>`;
+    }
+
+    // Übersicht
+    const ov = $('overview');
+    ov.hidden = !!state.draft || !n;
+    if (!ov.hidden) {
+      ov.innerHTML = `<h2>Übersicht</h2><p class="meta" style="margin:0">Je dunkler, desto länger hat sich die Zeit in der Kette gehalten. Gelb passt allen.</p>
+        ${gridHTML('view')}
+        <div class="legend"><span><i class="cell win" style="width:22px;height:14px"></i>passt allen</span><span><i style="background:rgba(0,75,135,.4)"></i>unterwegs rausgefallen</span><span><i class="cell off" style="width:22px;height:14px"></i>passt ${esc(poll.p[0].n)} nicht</span></div>`;
+    }
+
+    // Ergebnis
+    const res = $('result');
+    res.hidden = !!state.draft || !remCount;
+    if (!res.hidden) {
+      const gs = ranges(remaining);
+      res.innerHTML = `<h2>Passt allen</h2><p class="meta" style="margin:0 0 10px">${plural(gs.length, 'Zeitspanne', 'Zeitspannen')}, aneinanderliegende Zeitfenster sind zusammengefasst.</p>
+        <ul class="slots">${gs.map(g => {
+          const isFx = poll.fx && poll.fx[0] === g.d && poll.fx[1] === g.r0 && poll.fx[2] === g.r1;
+          return `<li><b>${rangeText(g)}</b><span class="dur">${durText(g)}</span><span class="spacer"></span>${isFx ? '<strong>📌 festgelegt</strong>' : `<button class="btn ghost" data-act="fix" data-g="${g.d},${g.r0},${g.r1}">Festlegen</button>`}</li>`;
+        }).join('')}</ul>`;
+    }
+  }
+
+  /* ---------- Einrichtung ---------- */
+  function initSetup() {
+    let opts = '';
+    for (let h = 0; h <= 24; h++) opts += `<option value="${h * 60}">${pad(h)}:00</option>`;
+    $('f-from').innerHTML = opts.replace('<option value="1440">24:00</option>', '');
+    $('f-to').innerHTML = opts.replace('<option value="0">00:00</option>', '');
+    $('f-from').value = 480;
+    $('f-to').value = 1200;
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    $('f-start').value = isoOf(t);
+  }
+  $('setup-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const msg = $('setup-msg');
+    const title = $('f-title').value.trim();
+    const start = $('f-start').value;
+    const h0 = +$('f-from').value, st = +$('f-step').value;
+    let h1 = +$('f-to').value;
+    h1 = h0 + Math.floor((h1 - h0) / st) * st;
+    const err = !title ? 'Bitte einen Titel angeben.' : !start ? 'Bitte einen ersten Tag wählen.' : h1 <= h0 ? '„Bis“ muss mindestens ein Raster nach „Von“ liegen.' : '';
+    if (err) { msg.textContent = err; msg.hidden = false; return; }
+    const days = [], dt = toDate(start);
+    for (let i = 0; i < +$('f-days').value; i++) {
+      const iso = isoOf(dt);
+      if ($('f-we').checked || !isWeekend(iso)) days.push(iso);
+      dt.setDate(dt.getDate() + 1);
+    }
+    msg.hidden = true;
+    poll = { t: title, d: days, h0, h1, st, p: [], fx: null };
+    state.draft = null; state.confirm = null;
+    save(); render();
+    $('next-name').focus();
+  });
+
+  /* ---------- Eintragen ---------- */
+  $('next-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('next-name').value.trim();
+    const msg = $('next-msg');
+    if (!name) return;
+    if (poll.p.some(p => p.n.toLowerCase() === name.toLowerCase())) {
+      msg.textContent = name + ' hat schon eingetragen.'; msg.hidden = false; return;
+    }
+    msg.hidden = true;
+    $('next-name').value = '';
+    startDraft(name, new Set(), false);
+  });
+
+  function startDraft(name, sel, edit) {
+    const k = edit ? poll.p.length - 1 : poll.p.length;
+    state.draft = { name, sel, edit, allowed: allowedFor(k) };
+    state.confirm = null;
+    render();
+    $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function commit(sel) {
+    const entry = { n: state.draft.name, s: sel };
+    if (state.draft.edit) poll.p[poll.p.length - 1] = entry; else poll.p.push(entry);
+    poll.fx = null;
+    state.draft = null;
+    save(); render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateCount() { const c = $('sel-count'); if (c) c.textContent = state.draft.sel.size; }
+  function setCell(btn, on) {
+    const i = +btn.dataset.i;
+    if (on) state.draft.sel.add(i); else state.draft.sel.delete(i);
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on);
+  }
+  function setMany(btns) {
+    const list = [...btns];
+    const on = !list.every(b => b.classList.contains('on'));
+    list.forEach(b => setCell(b, on));
+    updateCount();
+  }
+
+  // Malen: gedrückt halten und über Felder ziehen (Maus und Touch)
+  let paint = null;
+  document.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.editing .cell.free');
+    if (!c || !state.draft || e.button > 0) return;
+    e.preventDefault();
+    paint = !c.classList.contains('on');
+    setCell(c, paint); updateCount();
+  });
+  document.addEventListener('pointermove', e => {
+    if (paint === null) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const c = el && el.closest('.editing .cell.free');
+    if (c && c.classList.contains('on') !== paint) { setCell(c, paint); updateCount(); }
+  });
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { paint = null; }));
+
+  /* ---------- Klicks ---------- */
+  document.addEventListener('click', e => {
+    const cell = e.target.closest('.editing .cell.free');
+    if (cell) {               // Tastatur (Enter/Leertaste); Maus läuft über pointerdown
+      if (e.detail === 0) { setCell(cell, !cell.classList.contains('on')); updateCount(); }
+      e.stopPropagation();
+    }
+  }, true);
+
+  document.addEventListener('click', e => {
+    const col = e.target.closest('.editing [data-col]');
+    const row = e.target.closest('.editing [data-row]');
+    if (col || row) {
+      const pick = col
+        ? [...document.querySelectorAll('.editing .cell.free')].filter(b => slotDay(+b.dataset.i) === +col.dataset.col)
+        : [...document.querySelectorAll('.editing .cell.free')].filter(b => slotRow(+b.dataset.i) === +row.dataset.row);
+      if (pick.length) setMany(pick);
+      return;
+    }
+
+    const btn = e.target.closest('[data-act]');
+    if (!btn) { if (state.confirm) { state.confirm = null; render(); } return; }
+    const act = btn.dataset.act;
+    const prev = state.confirm;
+    state.confirm = null;
+
+    switch (act) {
+      case 'reset':
+        if (prev === 'reset') { poll = null; state.draft = null; save(); render(); initSetup(); $('f-title').value = ''; }
+        else { state.confirm = 'reset'; render(); }
+        break;
+      case 'copy': {
+        const inp = $('share-link');
+        const done = () => { btn.textContent = 'Kopiert ✓'; setTimeout(() => { btn.textContent = 'Link kopieren'; }, 1800); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(inp.value).then(done, () => { inp.select(); });
+        else { inp.select(); try { document.execCommand('copy'); done(); } catch (err) { /* markiert, Strg+C reicht */ } }
+        break;
+      }
+      case 'edit': startDraft(poll.p[poll.p.length - 1].n, new Set(poll.p[poll.p.length - 1].s), true); break;
+      case 'del':
+        if (prev === 'del') { poll.p.pop(); poll.fx = null; save(); }
+        else state.confirm = 'del';
+        render();
+        break;
+      case 'all': setMany(document.querySelectorAll('.editing .cell.free:not(.on)')); break;
+      case 'none': document.querySelectorAll('.editing .cell.free.on').forEach(b => setCell(b, false)); updateCount(); break;
+      case 'cancel': state.draft = null; render(); break;
+      case 'nothing':
+        if (prev === 'nothing') commit(new Set());
+        else { state.confirm = 'nothing'; render(); }
+        break;
+      case 'save':
+        if (!state.draft.sel.size) {
+          const m = $('ed-msg');
+          m.textContent = 'Nichts markiert. Wenn dir wirklich nichts passt, nimm „Mir passt nichts davon“.';
+          m.hidden = false;
+          return;
+        }
+        commit(new Set(state.draft.sel));
+        break;
+      case 'fix': poll.fx = btn.dataset.g.split(',').map(Number); save(); render(); break;
+      case 'unfix': poll.fx = null; save(); render(); break;
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.confirm) { state.confirm = null; render(); }
+  });
+
+  /* ---------- Start ---------- */
+  initSetup();
+  poll = load();
+  if (poll && !fromLink) save();   // Link in der Adresszeile auf den gespeicherten Stand bringen
+  if (fromLink) localStorage.setItem(STORE_KEY, JSON.stringify(serialize(poll)));
+  render();
+</script>
+</body>
+</html>

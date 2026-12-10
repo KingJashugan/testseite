@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schätzfrage des Tages</title>
+  <style>
+    :root {
+      --bg: #e8f0f7;
+      --ink: #1a3a5c;
+      --ink-soft: #4a6680;
+      --blue: #004b87;
+      --gold: #f1c40f;
+      --gold-soft: #fdf3c4;
+      --line: #c9d8e6;
+      --bad: #c0392b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg);
+      font-family: system-ui, sans-serif; color: var(--ink); line-height: 1.45;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 20px 16px 48px; }
+    a.back { color: var(--ink-soft); text-decoration: none; font-size: .95rem; }
+    a.back:hover { text-decoration: underline; }
+    header h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: .4rem 0 .2rem; }
+    header p { margin: 0 0 1.2rem; color: var(--ink-soft); }
+
+    .panel { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(26,58,92,.12); margin-bottom: 16px; }
+    .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 8px; font-weight: 600; }
+    .hint { font-size: .85rem; color: var(--ink-soft); }
+
+    button, .btn {
+      font: inherit; cursor: pointer; border-radius: 999px; padding: 8px 16px;
+      border: 2px solid var(--ink); background: var(--ink); color: #fff; font-weight: 600;
+    }
+    button:hover:not(:disabled) { background: var(--blue); border-color: var(--blue); }
+    button.ghost { background: #fff; color: var(--ink); border-color: var(--line); font-weight: 500; }
+    button.ghost:hover:not(:disabled) { border-color: var(--blue); background: #fff; color: var(--blue); }
+    button.gold { background: var(--gold); border-color: var(--gold); color: var(--ink); font-size: 1.05rem; padding: 10px 22px; }
+    button.gold:hover:not(:disabled) { background: #e2b607; border-color: #e2b607; }
+    button.warn { border-color: var(--bad); color: var(--bad); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button.small { padding: 4px 10px; font-size: .85rem; }
+
+    input[type=text] {
+      font: inherit; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; color: var(--ink); min-width: 0;
+    }
+    input[type=text]:focus { outline: none; border-color: var(--blue); }
+
+    /* Datumsleiste */
+    .datebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .datebar .day { font-weight: 600; flex: 1; text-align: center; min-width: 200px; }
+    .badge { display: inline-block; background: var(--gold); color: var(--ink); border-radius: 999px; padding: 1px 9px; font-size: .78rem; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+
+    /* Frage */
+    .question { font-size: clamp(1.3rem, 4.2vw, 1.9rem); font-weight: 700; margin: 0 0 6px; }
+    .qtools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    details.custom { margin-top: 12px; }
+    details.custom summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+    .formrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .formrow input.grow { flex: 1 1 220px; }
+
+    /* Schätzungen */
+    .unit { font-weight: 600; color: var(--ink-soft); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { border: 2px dashed var(--line); background: #fff; color: var(--ink-soft); border-radius: 999px; padding: 3px 10px; font-size: .88rem; font-weight: 500; }
+    .chip:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); background: #fff; }
+    .list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+    .list li { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--bg); border-radius: 10px; padding: 6px 6px 6px 12px; }
+    .list b { display: block; }
+    .list span { font-size: .9rem; color: var(--ink-soft); }
+    .list .x { border: 0; background: none; color: var(--ink-soft); font-size: 1.2rem; padding: 0 8px; line-height: 1; }
+    .list .x:hover { color: var(--bad); background: none; }
+    .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; color: var(--ink-soft); margin-top: 12px; cursor: pointer; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+
+    /* Zahlenstrahl */
+    .line { position: relative; margin: 8px 0 4px; }
+    .axis { position: absolute; left: 0; right: 0; top: 70px; height: 4px; background: var(--line); border-radius: 2px; }
+    .tick { position: absolute; top: 78px; transform: translateX(-50%); font-size: .72rem; color: var(--ink-soft); white-space: nowrap; }
+    .mark { position: absolute; top: 0; height: 84px; border-left: 3px solid var(--gold); }
+    .mark.avg { border-left: 3px dashed var(--blue); top: 22px; height: 62px; }
+    .mlabel { position: absolute; white-space: nowrap; font-size: .82rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+    .mlabel.truth { top: 0; background: var(--gold); color: var(--ink); }
+    .mlabel.avg { top: 22px; background: var(--blue); color: #fff; }
+    .dot { position: absolute; top: 63px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--blue); }
+    .dot.win { background: var(--gold); box-shadow: 0 0 0 2px var(--ink); }
+    .stem { position: absolute; width: 1px; background: var(--line); }
+    .plabel { position: absolute; white-space: nowrap; text-align: center; font-size: .8rem; line-height: 1.2; background: var(--bg); border-radius: 8px; padding: 3px 8px; }
+    .plabel b { display: block; font-size: .86rem; }
+    .plabel.win { background: var(--gold-soft); outline: 2px solid var(--gold); }
+
+    /* Ranking */
+    .rank { list-style: none; margin: 18px 0 0; padding: 0; }
+    .rank li { display: grid; grid-template-columns: 2.2rem minmax(90px, 1.1fr) 2fr; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; }
+    .rank li + li { margin-top: 4px; }
+    .rank li.win { background: var(--gold-soft); }
+    .rank li.crowd { background: var(--bg); font-style: italic; }
+    .rank .pos { font-weight: 800; font-size: 1.1rem; text-align: center; }
+    .rank .who b { display: block; }
+    .rank .who span { font-size: .85rem; color: var(--ink-soft); }
+    .bar { height: 12px; border-radius: 6px; background: var(--line); }
+    .bar i { display: block; height: 100%; border-radius: 6px; background: var(--blue); }
+    .win .bar i { background: var(--gold); }
+    .crowd .bar i { background: repeating-linear-gradient(90deg, var(--blue) 0 6px, transparent 6px 10px); }
+    .dev { font-size: .85rem; color: var(--ink-soft); margin-top: 3px; }
+
+    .winner { text-align: center; margin: 4px 0 14px; }
+    .winner .trophy { font-size: 2.6rem; line-height: 1; }
+    .winner h2 { margin: 6px 0 2px; font-size: clamp(1.3rem, 4vw, 1.7rem); }
+    .answer { background: var(--gold-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+    .answer strong { font-size: 1.4rem; }
+    .crowdnote { margin: 14px 0 0; font-size: .92rem; color: var(--ink-soft); }
+
+    /* Bestenliste */
+    .board { list-style: none; margin: 0; padding: 0; }
+    .board li { display: grid; grid-template-columns: 2rem minmax(90px, 1fr) 2fr auto; gap: 10px; align-items: center; padding: 5px 0; }
+    .board .n { font-size: .88rem; color: var(--ink-soft); white-space: nowrap; }
+    .empty { color: var(--ink-soft); font-style: italic; margin: 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Zur Startseite</a>
+    <h1>🎯 Schätzfrage des Tages</h1>
+    <p>Jede Person gibt eine Schätzung ab. Danach wird aufgelöst, und wer am nächsten dran ist, gewinnt.</p>
+  </header>
+
+  <div class="datebar">
+    <button class="ghost" data-act="prev" aria-label="Vorheriger Tag">‹ Tag zurück</button>
+    <div class="day" id="day"></div>
+    <button class="ghost" data-act="next" aria-label="Nächster Tag">Tag vor ›</button>
+    <button class="ghost" data-act="today" id="todayBtn">Heute</button>
+  </div>
+
+  <section class="panel">
+    <p class="label">Die Frage</p>
+    <div id="question"></div>
+    <div class="qtools" id="qtools"></div>
+    <details class="custom" id="customBox">
+      <summary>Eigene Frage stellen</summary>
+      <form id="customForm" class="formrow" autocomplete="off">
+        <input type="text" class="grow" id="cq" placeholder="z. B. Wie viele Kaffees trinkt unser Team pro Woche?" required>
+        <input type="text" id="cu" placeholder="Einheit (optional)" size="12">
+        <button type="submit">Übernehmen</button>
+      </form>
+      <p class="hint">Die richtige Antwort trägst du erst beim Auflösen ein, damit sie vorher niemand sieht.</p>
+    </details>
+  </section>
+
+  <section class="panel" id="estPanel">
+    <p class="label">Schätzungen</p>
+    <form id="estForm" class="formrow" autocomplete="off">
+      <input type="text" id="en" list="names" placeholder="Name" size="14" required>
+      <input type="text" id="ev" inputmode="decimal" placeholder="Schätzung" size="12" required>
+      <span class="unit" id="unit"></span>
+      <button type="submit">Schätzen</button>
+    </form>
+    <datalist id="names"></datalist>
+    <div class="chips" id="missing"></div>
+    <label class="toggle"><input type="checkbox" id="hide"> Schätzungen bis zur Auflösung verdecken</label>
+    <ul class="list" id="list"></ul>
+    <div class="actions" id="actions"></div>
+    <form id="answerForm" class="formrow" autocomplete="off" hidden>
+      <input type="text" id="av" inputmode="decimal" placeholder="Richtige Antwort" size="14" required>
+      <span class="unit" id="unit2"></span>
+      <button type="submit" class="gold">Auflösen</button>
+    </form>
+  </section>
+
+  <section class="panel" id="resultPanel">
+    <p class="label" id="resultLabel">Auf dem Zahlenstrahl</p>
+    <div id="result"></div>
+  </section>
+
+  <section class="panel">
+    <p class="label">Bestenliste · Tagessiege</p>
+    <div id="board"></div>
+  </section>
+</div>
+
+<script>
+// ---------- Fragen ----------
+// q: Frage, a: richtige Antwort, u: Einheit, y: Jahreszahl (ohne Tausenderpunkt), info: Zusatz zur Auflösung
+const QUESTIONS = [
+  { q: 'Wie hoch ist der Kölner Dom?', a: 157, u: 'm', info: 'Genau 157,38 m. Von 1880 bis 1884 war er das höchste Gebäude der Welt.' },
+  { q: 'Wie viele Tasten hat ein klassisches Klavier?', a: 88, u: 'Tasten', info: '52 weiße und 36 schwarze.' },
+  { q: 'Wie weit ist der Mond im Mittel von der Erde entfernt?', a: 384400, u: 'km', info: 'Je nach Bahnpunkt zwischen rund 356 000 und 406 000 km.' },
+  { q: 'In welchem Jahr wurde die Deutsche Bundesbank gegründet?', a: 1957, u: '', y: true, info: 'Am 1. August 1957, als Nachfolgerin der Bank deutscher Länder.' },
+  { q: 'Wie lang ist der Rhein?', a: 1233, u: 'km', info: 'Lange stand in Schulbüchern 1320 km, ein alter Zahlendreher.' },
+  { q: 'Wie viele Knochen hat ein erwachsener Mensch?', a: 206, u: 'Knochen', info: 'Babys haben rund 300, viele wachsen später zusammen.' },
+  { q: 'Wie hoch ist die Zugspitze?', a: 2962, u: 'm', info: 'Deutschlands höchster Berg.' },
+  { q: 'Wie viele Kilometer pro Sekunde legt Licht im Vakuum zurück?', a: 299792, u: 'km/s', info: 'Genau 299 792,458 km/s.' },
+  { q: 'Wie viele Erdentage dauert ein Jahr auf dem Mars?', a: 687, u: 'Tage' },
+  { q: 'Wie hoch ist der Mount Everest?', a: 8849, u: 'm', info: 'Stand der gemeinsamen Messung von China und Nepal aus dem Jahr 2020.' },
+  { q: 'Wie lang ist ein Marathon?', a: 42.195, u: 'km' },
+  { q: 'Wie viel wiegt eine 1-Euro-Münze?', a: 7.5, u: 'g' },
+  { q: 'Wie viele Sekunden hat ein Tag?', a: 86400, u: 's', info: '24 × 60 × 60.' },
+  { q: 'Wie groß ist die Fläche des Bodensees?', a: 536, u: 'km²' },
+  { q: 'Wie alt wurde Johann Wolfgang von Goethe?', a: 82, u: 'Jahre', info: 'Geboren 1749, gestorben 1832 in Weimar.' },
+  { q: 'Wie hoch ist der Berliner Fernsehturm?', a: 368, u: 'm', info: 'Das höchste Bauwerk Deutschlands.' },
+  { q: 'In welchem Jahr wurde der Euro als Bargeld eingeführt?', a: 2002, u: '', y: true, info: 'Als Buchgeld gab es ihn schon ab 1999.' },
+  { q: 'Wie viele Beine hat ein Hummer?', a: 10, u: 'Beine', info: 'Er gehört zu den Zehnfußkrebsen, die Scherenbeine zählen mit.' },
+  { q: 'Wie groß ist der Durchmesser der Erde am Äquator?', a: 12756, u: 'km' },
+  { q: 'Wie heiß ist die Oberfläche der Sonne?', a: 5500, u: '°C', info: 'Rund 5 500 °C, also knapp 5 800 Kelvin.' },
+  { q: 'Wie lang ist der Eurotunnel unter dem Ärmelkanal?', a: 50, u: 'km', info: 'Gut 50 km, davon rund 38 km unter dem Meer.' },
+  { q: 'Wie viele Sterne hat die Europaflagge?', a: 12, u: 'Sterne', info: 'Die Zahl steht für Vollkommenheit, nicht für die Zahl der Mitgliedsländer.' },
+  { q: 'Wie hoch ist der Burj Khalifa in Dubai?', a: 828, u: 'm' },
+  { q: 'In welchem Jahr startete die Fußball-Bundesliga?', a: 1963, u: '', y: true },
+  { q: 'Wie schnell bewegt sich ein Punkt am Äquator durch die Drehung der Erde?', a: 1670, u: 'km/h' },
+  { q: 'Wie alt ist das Universum?', a: 13.8, u: 'Mrd. Jahre' },
+  { q: 'Wie hoch ist die Freiheitsstatue vom Boden bis zur Fackelspitze?', a: 93, u: 'm', info: 'Die Figur allein ist 46 m hoch, der Rest ist Sockel.' },
+  { q: 'Wie weit ist es Luftlinie von Berlin nach München?', a: 504, u: 'km' },
+  { q: 'Wie lang ist der Nord-Ostsee-Kanal?', a: 98, u: 'km', info: 'Eine der meistbefahrenen künstlichen Wasserstraßen der Welt.' },
+  { q: 'Wie viel Grad ergeben die Innenwinkel eines Sechsecks zusammen?', a: 720, u: '°', info: '(6 − 2) × 180°.' },
+  { q: 'Wie viele verschiedene erste Züge hat Weiß beim Schach?', a: 20, u: 'Züge', info: '16 Bauernzüge und 4 Springerzüge.' },
+  { q: 'Wie lang ist die Golden Gate Bridge insgesamt?', a: 2737, u: 'm' },
+  { q: 'Wie viele Zähne hat ein Erwachsener mit Weisheitszähnen?', a: 32, u: 'Zähne' },
+  { q: 'Wie lang ist die Elbe?', a: 1094, u: 'km' },
+  { q: 'In welchem Jahr landeten zum ersten Mal Menschen auf dem Mond?', a: 1969, u: '', y: true, info: 'Am 20. Juli 1969 mit Apollo 11.' },
+  { q: 'Wie viele Herzen hat ein Oktopus?', a: 3, u: 'Herzen', info: 'Zwei pumpen Blut durch die Kiemen, eines durch den Körper.' },
+  { q: 'Wie lang ist der Äquator?', a: 40075, u: 'km' },
+  { q: 'Wie viel wiegt ein Liter Olivenöl?', a: 0.91, u: 'kg', info: 'Deshalb schwimmt Öl auf Wasser.' },
+  { q: 'Wie viele Kilometer legt die Erde pro Stunde auf ihrer Bahn um die Sonne zurück?', a: 107000, u: 'km', info: 'Rund 30 km pro Sekunde.' },
+  { q: 'Wie viele Stockwerke hat das Empire State Building?', a: 102, u: 'Stockwerke' },
+  { q: 'Wie viele Liter Blut hat ein erwachsener Mensch ungefähr?', a: 5, u: 'l', info: 'Je nach Körpergröße etwa 4,5 bis 6 Liter.' },
+  { q: 'Wie viele Spielerinnen oder Spieler hat eine Rugby-Union-Mannschaft auf dem Feld?', a: 15, u: 'Personen' },
+];
+
+// ---------- Speicher & Zustand ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayISO = () => isoOf(new Date());
+const dateOf = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayNum = iso => { const [y, m, d] = iso.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+
+const state = {
+  date: todayISO(),
+  days: store.get('sf-days', {}),   // { ISO: { qi, c: {q,u,a}|null, e: [{n,v}], r } }
+  hidden: store.get('sf-hidden', true),
+  confirm: null,
+};
+const save = () => store.set('sf-days', state.days);
+
+function getDay(iso, create) {
+  let d = state.days[iso];
+  if (!d) {
+    d = { qi: dayNum(iso) % QUESTIONS.length, c: null, e: [], r: false };
+    if (create) state.days[iso] = d;
+  }
+  return d;
+}
+const questionOf = day => day.c ? { q: day.c.q, u: day.c.u, a: day.c.a, y: false } : QUESTIONS[day.qi];
+
+// ---------- Zahlen ----------
+function parseNum(s) {
+  s = String(s).trim().replace(/[\s'’]/g, '');
+  if (!s) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');   // 1.233 = Tausenderpunkt
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN;
+}
+function fmt(v, q) {
+  if (q && q.y) return String(Math.round(v));
+  const a = Math.abs(v);
+  return v.toLocaleString('de-DE', { maximumFractionDigits: a >= 1000 ? 0 : a >= 100 ? 1 : 3 });
+}
+const withUnit = (v, q) => fmt(v, q) + (q.u ? ' ' + q.u : '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+
+// Auswertung eines Tages: Platzierung mit gleichen Plätzen bei Gleichstand
+function evaluate(day) {
+  const q = questionOf(day);
+  if (!day.r || q.a == null || !day.e.length) return null;
+  const rows = day.e.map(e => ({ ...e, dev: Math.abs(e.v - q.a) })).sort((x, y) => x.dev - y.dev);
+  let pos = 0;
+  rows.forEach((r, i) => { if (i === 0 || r.dev > rows[i - 1].dev + 1e-9) pos = i + 1; r.pos = pos; r.win = pos === 1; });
+  return rows;
+}
+
+// ---------- Rendern ----------
+const $ = id => document.getElementById(id);
+
+function render() {
+  const day = getDay(state.date);
+  const q = questionOf(day);
+  const isToday = state.date === todayISO();
+
+  $('day').innerHTML = esc(dateOf(state.date).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
+    + (isToday ? '<span class="badge">Heute</span>' : '');
+  $('todayBtn').disabled = isToday;
+
+  // Frage
+  $('question').innerHTML = `<p class="question">${esc(q.q)}</p>`
+    + `<p class="hint">${q.y ? 'Gesucht ist eine Jahreszahl.' : q.u ? 'Antwort in ' + esc(q.u) + '.' : 'Antwort als Zahl.'}`
+    + `${day.c ? ' Eigene Frage.' : ''}</p>`;
+  const locked = day.e.length > 0;
+  $('qtools').innerHTML = day.c
+    ? `<button class="ghost small" data-act="dropCustom" ${locked ? 'disabled' : ''}>Zurück zur Frage des Tages</button>`
+    : `<button class="ghost small" data-act="other" ${locked ? 'disabled' : ''}>🎲 Andere Frage</button>`;
+  if (locked) $('qtools').innerHTML += '<span class="hint">Die Frage lässt sich nicht mehr wechseln, weil schon jemand geschätzt hat.</span>';
+  $('customBox').hidden = locked;
+
+  // Eingabe
+  $('estForm').hidden = day.r;
+  $('hide').parentElement.hidden = day.r;
+  $('hide').checked = state.hidden;
+  $('unit').textContent = $('unit2').textContent = q.u || '';
+
+  const names = allNames();
+  $('names').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+  const have = new Set(day.e.map(e => e.n.toLowerCase()));
+  const missing = day.r ? [] : names.filter(n => !have.has(n.toLowerCase()));
+  $('missing').innerHTML = missing.length
+    ? '<span class="hint">Fehlt noch:</span>' + missing.map(n => `<button class="chip" data-act="pick" data-n="${esc(n)}">${esc(n)}</button>`).join('')
+    : '';
+
+  const covered = state.hidden && !day.r;
+  $('list').innerHTML = day.e.map((e, i) => `<li><div><b>${esc(e.n)}</b><span>${covered ? '🔒 abgegeben' : esc(withUnit(e.v, q))}</span></div>`
+    + (day.r ? '' : `<button class="x" data-act="del" data-i="${i}" aria-label="Schätzung von ${esc(e.n)} löschen">×</button>`) + '</li>').join('');
+  if (!day.e.length) $('list').innerHTML = '<li style="background:none;padding:0"><span>Noch keine Schätzungen. Leg los!</span></li>';
+
+  // Aktionen
+  const needAnswer = !day.r && day.c;   // eigene Frage: Antwort erst beim Auflösen
+  $('answerForm').hidden = !needAnswer || !day.e.length;
+  let act = '';
+  if (!day.r && !day.c) act += `<button class="gold" data-act="reveal" ${day.e.length ? '' : 'disabled'}>🎉 Auflösen</button>`;
+  if (day.r) act += '<button class="ghost" data-act="unreveal">Auflösung zurücknehmen</button>';
+  if (day.e.length || day.c) {
+    act += state.confirm === 'reset'
+      ? '<button class="ghost warn" data-act="reset">Wirklich alles für diesen Tag löschen?</button>'
+      : '<button class="ghost" data-act="reset">Tag zurücksetzen</button>';
+  }
+  $('actions').innerHTML = act;
+
+  renderResult(day, q);
+  renderBoard();
+}
+
+function renderResult(day, q) {
+  const panel = $('resultPanel');
+  const rows = evaluate(day);
+  if (!day.e.length || (state.hidden && !day.r)) {
+    panel.hidden = false;
+    $('resultLabel').textContent = 'Auf dem Zahlenstrahl';
+    $('result').innerHTML = `<p class="empty">${day.e.length ? `${day.e.length} ${day.e.length === 1 ? 'Schätzung ist' : 'Schätzungen sind'} verdeckt. Beim Auflösen erscheinen sie hier.` : 'Sobald geschätzt wird, erscheinen die Werte hier.'}</p>`;
+    return;
+  }
+  panel.hidden = false;
+  const avg = mean(day.e.map(e => e.v));
+  let html = '';
+  if (rows) {
+    $('resultLabel').textContent = 'Auflösung';
+    const winners = rows.filter(r => r.win);
+    html += `<div class="winner"><div class="trophy">🏆</div><h2>${winners.map(w => esc(w.n)).join(' & ')} ${winners.length > 1 ? 'gewinnen' : 'gewinnt'}!</h2>`
+      + `<p class="hint">${winners[0].dev === 0 ? 'Exakt getroffen!' : 'Nur ' + esc(devText(winners[0].dev, q)) + ' daneben.'}</p></div>`;
+    html += `<div class="answer">Richtige Antwort: <strong>${esc(withUnit(q.a, q))}</strong>${q.info ? `<div class="hint">${esc(q.info)}</div>` : ''}</div>`;
+  } else {
+    $('resultLabel').textContent = 'Auf dem Zahlenstrahl';
+  }
+  html += numberLine(day, q, avg, rows);
+  if (rows) html += ranking(rows, q, avg);
+  $('result').innerHTML = html;
+}
+
+function devText(dev, q) {
+  return q.y ? `${fmt(dev)} ${Math.round(dev) === 1 ? 'Jahr' : 'Jahre'}` : withUnit(dev, q);
+}
+function devLine(v, q) {
+  const d = v - q.a;
+  if (Math.abs(d) < 1e-9) return 'genau richtig';
+  const p = Math.abs(d) / Math.abs(q.a) * 100;
+  const pct = !q.y && q.a !== 0 ? ` (${d > 0 ? '+' : '−'}${p.toLocaleString('de-DE', { maximumFractionDigits: p < 10 ? 1 : 0 })} %)` : '';
+  return `${devText(Math.abs(d), q)} ${d > 0 ? 'zu hoch' : 'zu niedrig'}${pct}`;
+}
+
+// Zahlenstrahl mit Punkten je Person, Durchschnitt und (nach Auflösung) der richtigen Antwort
+function numberLine(day, q, avg, rows) {
+  const W = $('result').clientWidth || 640;
+  const vals = day.e.map(e => e.v).concat(avg, rows ? [q.a] : []);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  const useLog = !q.y && min > 0 && max / min > 30;
+  const f = useLog ? Math.log10 : x => x;
+  let lo = f(min), hi = f(max);
+  if (hi - lo < 1e-9) { const p = Math.abs(lo) * 0.1 || 1; lo -= p; hi += p; }
+  const padV = (hi - lo) * 0.06; lo -= padV; hi += padV;
+  const inner = W - 40;   // 20 px Rand links und rechts
+  const x = v => 20 + (f(v) - lo) / (hi - lo) * inner;
+  const inv = px => { const t = lo + (px - 20) / inner * (hi - lo); return useLog ? Math.pow(10, t) : t; };
+
+  let h = '';
+  // Skala
+  for (let i = 0; i <= 4; i++) {
+    const px = 20 + inner * i / 4;
+    let v = inv(px);
+    v = q.y ? Math.round(v) : Number(v.toPrecision(3));
+    h += `<div class="tick" style="left:${px}px">${esc(fmt(v, q))}</div>`;
+  }
+  // Marken für Antwort und Durchschnitt, Beschriftung im Bild halten
+  const markLabel = (px, cls, text) => {
+    const w = text.length * 7.6 + 18;
+    const left = Math.max(0, Math.min(W - w, px - w / 2));
+    return `<div class="mlabel ${cls}" style="left:${left}px">${esc(text)}</div>`;
+  };
+  if (rows) h += `<div class="mark" style="left:${x(q.a) - 1.5}px"></div>` + markLabel(x(q.a), 'truth', 'Richtig: ' + withUnit(q.a, q));
+  h += `<div class="mark avg" style="left:${x(avg) - 1.5}px"></div>` + markLabel(x(avg), 'avg', 'Ø ' + withUnit(avg, q));
+
+  // Namensschilder ohne Überlappung auf Reihen verteilen
+  const win = new Set(rows ? rows.filter(r => r.win).map(r => r.n) : []);
+  const people = day.e.map(e => ({ ...e, px: x(e.v) })).sort((a, b) => a.px - b.px);
+  const rowEnd = [];
+  people.forEach(p => {
+    const w = Math.max(p.n.length * 7.4, withUnit(p.v, q).length * 6.6) + 20;
+    p.left = Math.max(0, Math.min(W - w, p.px - w / 2));
+    let r = rowEnd.findIndex(end => end + 6 <= p.left);
+    if (r < 0) { r = rowEnd.length; rowEnd.push(0); }
+    rowEnd[r] = p.left + w;
+    p.top = 100 + r * 44;
+  });
+  // erst alle Linien, dann Punkte und Schilder, damit nichts durch ein Schild läuft
+  people.forEach(p => { h += `<div class="stem" style="left:${p.px}px;top:76px;height:${p.top - 76}px"></div>`; });
+  people.forEach(p => {
+    const cls = win.has(p.n) ? ' win' : '';
+    h += `<div class="dot${cls}" style="left:${p.px}px"></div>`;
+    h += `<div class="plabel${cls}" style="left:${p.left}px;top:${p.top}px"><b>${esc(p.n)}</b>${esc(withUnit(p.v, q))}</div>`;
+  });
+  const height = 100 + Math.max(1, rowEnd.length) * 44;
+  return `<div class="line" style="height:${height}px"><div class="axis"></div>${h}</div>`
+    + (useLog ? '<p class="hint">Die Werte liegen weit auseinander, deshalb ist der Strahl logarithmisch eingeteilt.</p>' : '');
+}
+
+function ranking(rows, q, avg) {
+  const avgDev = Math.abs(avg - q.a);
+  const maxDev = Math.max(avgDev, ...rows.map(r => r.dev)) || 1;
+  const bar = dev => `<div class="bar"><i style="width:${Math.max(2, dev / maxDev * 100)}%"></i></div>`;
+  const medal = p => p === 1 ? '🥇' : p === 2 ? '🥈' : p === 3 ? '🥉' : p + '.';
+  const items = rows.map(r => ({ html: `<li class="${r.win ? 'win' : ''}"><div class="pos">${medal(r.pos)}</div>`
+    + `<div class="who"><b>${esc(r.n)}</b><span>${esc(withUnit(r.v, q))}</span></div>`
+    + `<div>${bar(r.dev)}<div class="dev">${esc(devLine(r.v, q))}</div></div></li>`, dev: r.dev }));
+  // Team-Durchschnitt zum Vergleich einsortieren
+  const crowdPlace = rows.filter(r => r.dev < avgDev - 1e-9).length;
+  items.splice(crowdPlace, 0, { html: `<li class="crowd"><div class="pos">Ø</div><div class="who"><b>Team-Schnitt</b><span>${esc(withUnit(avg, q))}</span></div>`
+    + `<div>${bar(avgDev)}<div class="dev">${esc(devLine(avg, q))}</div></div></li>` });
+  const note = rows.length > 1
+    ? `<p class="crowdnote">${crowdPlace === 0 ? '🧠 Schwarmintelligenz: Der Durchschnitt aller Schätzungen lag näher dran als jede einzelne Person.'
+      : `Der Team-Schnitt wäre auf Platz ${crowdPlace + 1} von ${rows.length + 1} gelandet.`}</p>` : '';
+  return `<p class="label" style="margin-top:20px">Wer lag wie weit daneben?</p><ol class="rank">${items.map(i => i.html).join('')}</ol>${note}`;
+}
+
+function allNames() {
+  const seen = new Map();
+  Object.keys(state.days).sort().forEach(k => state.days[k].e.forEach(e => seen.set(e.n.toLowerCase(), e.n)));
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'de'));
+}
+
+function renderBoard() {
+  const stats = new Map();   // name klein → { n, wins, rounds }
+  Object.keys(state.days).sort().forEach(k => {
+    const rows = evaluate(state.days[k]);
+    if (!rows) return;
+    rows.forEach(r => {
+      const key = r.n.toLowerCase();
+      const s = stats.get(key) || { n: r.n, wins: 0, rounds: 0 };
+      s.n = r.n; s.rounds++; if (r.win) s.wins++;
+      stats.set(key, s);
+    });
+  });
+  const list = [...stats.values()].sort((a, b) => b.wins - a.wins || a.rounds - b.rounds || a.n.localeCompare(b.n, 'de'));
+  if (!list.length) { $('board').innerHTML = '<p class="empty">Noch keine aufgelöste Runde.</p>'; return; }
+  const top = list[0].wins || 1;
+  let pos = 0;
+  $('board').innerHTML = '<ol class="board">' + list.map((s, i) => {
+    if (i === 0 || s.wins < list[i - 1].wins) pos = i + 1;
+    return `<li><div class="pos">${pos === 1 && s.wins ? '👑' : pos + '.'}</div><b>${esc(s.n)}</b>`
+      + `<div class="bar"><i style="width:${Math.max(2, s.wins / top * 100)}%;background:${pos === 1 && s.wins ? 'var(--gold)' : 'var(--blue)'}"></i></div>`
+      + `<span class="n">${s.wins} ${s.wins === 1 ? 'Sieg' : 'Siege'} · ${s.rounds} ${s.rounds === 1 ? 'Runde' : 'Runden'}</span></li>`;
+  }).join('') + '</ol>';
+}
+
+// ---------- Ereignisse ----------
+function shiftDay(n) { const d = dateOf(state.date); d.setDate(d.getDate() + n); state.date = isoOf(d); }
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  if (act !== 'reset') state.confirm = null;
+  const day = getDay(state.date, true);
+  switch (act) {
+    case 'prev': shiftDay(-1); break;
+    case 'next': shiftDay(1); break;
+    case 'today': state.date = todayISO(); break;
+    case 'other': day.qi = (day.qi + 1) % QUESTIONS.length; save(); break;
+    case 'dropCustom': day.c = null; save(); break;
+    case 'pick': $('en').value = b.dataset.n; $('ev').focus(); return;
+    case 'del': day.e.splice(Number(b.dataset.i), 1); save(); break;
+    case 'reveal': day.r = true; save(); break;
+    case 'unreveal': day.r = false; if (day.c) day.c.a = null; save(); break;
+    case 'reset':
+      if (state.confirm !== 'reset') { state.confirm = 'reset'; break; }
+      state.confirm = null; delete state.days[state.date]; save(); break;
+  }
+  render();
+});
+
+$('estForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const n = $('en').value.trim(), v = parseNum($('ev').value);
+  if (!n) return;
+  if (Number.isNaN(v)) { $('ev').setCustomValidity('Bitte eine Zahl eingeben, z. B. 1.250 oder 3,5'); $('ev').reportValidity(); return; }
+  const day = getDay(state.date, true);
+  const old = day.e.find(e => e.n.toLowerCase() === n.toLowerCase());
+  if (old) { old.n = n; old.v = v; } else day.e.push({ n, v });
+  save();
+  $('en').value = ''; $('ev').value = '';
+  state.confirm = null;
+  render();
+  $('en').focus();
+});
+$('ev').addEventListener('input', () => $('ev').setCustomValidity(''));
+$('av').addEventListener('input', () => $('av').setCustomValidity(''));
+
+$('answerForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const v = parseNum($('av').value);
+  if (Number.isNaN(v)) { $('av').setCustomValidity('Bitte eine Zahl eingeben'); $('av').reportValidity(); return; }
+  const day = getDay(state.date, true);
+  day.c.a = v; day.r = true; save();
+  $('av').value = '';
+  render();
+});
+
+$('customForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const q = $('cq').value.trim();
+  if (!q) return;
+  const day = getDay(state.date, true);
+  day.c = { q, u: $('cu').value.trim(), a: null };
+  save();
+  $('cq').value = ''; $('cu').value = '';
+  $('customBox').open = false;
+  render();
+});
+
+$('hide').addEventListener('change', () => { state.hidden = $('hide').checked; store.set('sf-hidden', state.hidden); render(); });
+
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120); });
+
+render();
+</script>
+</body>
+</html>

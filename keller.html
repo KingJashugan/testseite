@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kellerfinder</title>
+  <style>
+    :root {
+      --bg: #e8f0f7;
+      --ink: #1a3a5c;
+      --ink-soft: #4a6680;
+      --blue: #004b87;
+      --gold: #f1c40f;
+      --line: #c9d8e6;
+      --wood: #c9a36b;
+      --wood-dark: #8e6a3c;
+      --shelf-bg: #fbf7ef;
+      --bad: #c0392b;
+      --good: #2e8b57;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 48px; }
+    a.back { color: var(--ink-soft); text-decoration: none; font-size: .95rem; }
+    a.back:hover { text-decoration: underline; }
+    header h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: .4rem 0 .2rem; }
+    header p { margin: 0 0 1.2rem; color: var(--ink-soft); }
+
+    .panel { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(26,58,92,.12); margin-bottom: 16px; }
+    .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 8px; font-weight: 600; }
+    h2 { font-size: 1.15rem; margin: 0 0 10px; }
+    .muted { color: var(--ink-soft); }
+    .small { font-size: .88rem; }
+
+    button, input, select { font: inherit; color: inherit; }
+    .btn { border: 1.5px solid var(--blue); background: #fff; color: var(--blue); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
+    .btn:hover { background: #eef4fa; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.primary:hover { background: #003a69; }
+    .btn.danger { border-color: var(--bad); color: var(--bad); }
+    .btn.danger.armed { background: var(--bad); color: #fff; }
+    .btn.mini { padding: 3px 10px; font-size: .85rem; }
+    input[type=text], input[type=search], input[type=number], select {
+      border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff;
+    }
+    input:focus, select:focus, button:focus-visible { outline: 3px solid rgba(0,75,135,.25); outline-offset: 1px; border-color: var(--blue); }
+
+    /* Suche */
+    .search { display: flex; gap: 8px; align-items: center; }
+    .search input { flex: 1; font-size: 1.15rem; padding: 12px 14px; border-radius: 12px; }
+    #stats { margin: 8px 2px 0; }
+    #results { margin-top: 12px; }
+    #results:empty { display: none; }
+    .hitlist { display: grid; gap: 6px; }
+    .hitrow { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+    .hitrow:hover { border-color: var(--blue); background: #f4f8fc; }
+    .hitrow small { display: block; color: var(--ink-soft); }
+    .loc { flex: none; min-width: 58px; text-align: center; font-weight: 700; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+    mark { background: var(--gold); color: var(--ink); border-radius: 3px; padding: 0 1px; }
+
+    /* Grundriss */
+    #plan svg { width: 100%; height: auto; display: block; }
+    .pshelf { cursor: pointer; }
+    .pshelf rect.body { fill: #fff; stroke: var(--ink); stroke-width: 1.5; transition: fill .15s; }
+    .pshelf:hover rect.body { fill: #dbe8f4; }
+    .pshelf:focus { outline: none; }
+    .pshelf:focus-visible rect.body { stroke: var(--blue); stroke-width: 3; }
+    .pshelf line { stroke: var(--line); stroke-width: 1; }
+    .pshelf text { fill: var(--ink); pointer-events: none; }
+    .pshelf .code { font-weight: 800; font-size: 20px; }
+    .pshelf .nm { font-size: 11px; }
+    .pshelf .badge circle { fill: var(--ink); }
+    .pshelf .badge text { fill: #fff; font-size: 11px; font-weight: 700; }
+    .pshelf.sel rect.body { fill: var(--blue); }
+    .pshelf.sel text { fill: #fff; }
+    .pshelf.sel line { stroke: rgba(255,255,255,.3); }
+    .pshelf.sel .badge circle { fill: var(--gold); }
+    .pshelf.sel .badge text { fill: var(--ink); }
+    .pshelf.hit rect.body { fill: var(--gold); animation: pulse 1.4s ease-in-out infinite; }
+    .pshelf.hit.sel rect.body { fill: var(--blue); stroke: var(--gold); }
+    .pshelf.dim { opacity: .35; }
+    @keyframes pulse { 50% { stroke-width: 4.5; } }
+
+    /* Regal-Frontansicht */
+    .rackhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 10px; }
+    .rackhead h2 { margin: 0; }
+    .rack { display: grid; gap: 7px 5px; background: var(--wood); border: 4px solid var(--wood-dark); border-radius: 6px; padding: 6px 7px 10px; }
+    .colhead, .lvl { color: #fff; font-size: .75rem; font-weight: 700; text-align: center; align-self: center; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+    .lvl { writing-mode: vertical-rl; transform: rotate(180deg); }
+    .fach { position: relative; min-height: 78px; background: var(--shelf-bg); border: 2px solid transparent; border-radius: 4px; padding: 20px 5px 5px; text-align: left; cursor: pointer; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.06); }
+    .fach:hover { border-color: var(--ink-soft); }
+    .fach.empty { background: #f3ede2; }
+    .fach.sel { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,75,135,.25); }
+    .fach.hit { background: #fff6c8; border-color: var(--gold); }
+    .fach.flash { animation: flash 1.3s ease-out; }
+    @keyframes flash { 0% { background: var(--gold); transform: scale(1.04); } 100% { transform: none; } }
+    .fcode { position: absolute; top: 3px; left: 6px; font-size: .7rem; font-weight: 700; color: var(--ink-soft); }
+    .chip { font-size: .78rem; background: #e3edf6; border-radius: 6px; padding: 1px 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip.hit { background: var(--gold); }
+    .chip.more { background: transparent; color: var(--ink-soft); }
+    .movebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #fff6c8; border: 1.5px solid var(--gold); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+
+    /* Fach-Inhalt */
+    .fachtitle { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .fachtitle h2 { margin: 0; }
+    .items { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+    .items li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+    .items li.moving { border-color: var(--gold); background: #fff6c8; }
+    .items .what { flex: 1; min-width: 160px; }
+    .items .what small { display: block; color: var(--ink-soft); }
+    form.add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+    @media (max-width: 620px) { form.add { grid-template-columns: 1fr; } }
+    #addMsg { min-height: 1.4em; margin: 6px 2px 0; color: var(--good); font-weight: 600; }
+
+    /* Regale bearbeiten */
+    details > summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+    .wallgroup { margin-top: 14px; }
+    .erow { display: grid; grid-template-columns: 56px 1fr 130px 70px 70px auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .erow.head { font-size: .75rem; color: var(--ink-soft); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+    .erow input, .erow select { width: 100%; padding: 6px 8px; }
+    .erow .acts { display: flex; gap: 4px; }
+    @media (max-width: 700px) {
+      .erow { grid-template-columns: 50px 1fr 64px 64px; }
+      .erow select, .erow .acts { grid-column: span 2; }
+      .erow.head { display: none; }
+    }
+    .msg { min-height: 1.3em; color: var(--bad); font-weight: 600; margin: 8px 0 0; }
+    .msg.ok { color: var(--good); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← zur Startseite</a>
+    <h1>📦 Kellerfinder</h1>
+    <p>Was liegt wo? Regal im Grundriss antippen, Fach anklicken, eintragen – und später einfach suchen.</p>
+  </header>
+
+  <section class="panel">
+    <div class="search">
+      <input id="q" type="search" placeholder="Suchen … z. B. Akkuschrauber, Weihnachten, Zelt" autocomplete="off" aria-label="Im Keller suchen">
+    </div>
+    <p id="stats" class="muted small"></p>
+    <div id="results"></div>
+  </section>
+
+  <section class="panel">
+    <p class="label">Grundriss – großer Kellerraum</p>
+    <div id="plan"></div>
+  </section>
+
+  <section class="panel" id="rackPanel">
+    <div id="rack"></div>
+  </section>
+
+  <section class="panel" id="fachPanel">
+    <div id="fach"></div>
+    <form class="add" id="addForm" autocomplete="off">
+      <input id="what" type="text" placeholder="Was liegt hier? Mehrere mit Komma trennen" aria-label="Was liegt hier?">
+      <input id="note" type="text" placeholder="Notiz (optional), z. B. blaue Kiste" aria-label="Notiz">
+      <button class="btn primary" type="submit">Einlagern</button>
+    </form>
+    <p id="addMsg"></p>
+  </section>
+
+  <section class="panel">
+    <details id="editBox">
+      <summary>⚙️ Regale einrichten</summary>
+      <p class="muted small">Lege an, welche Regale an welcher Wand stehen und wie viele Etagen (von unten gezählt) und Fächer (von links gezählt) sie haben. Der Code (z. B. „B“) taucht in jedem Fachnamen auf, etwa <b>B3·2</b> = Regal B, Etage 3, Fach 2 – praktisch auch als Aufkleber am echten Regal.</p>
+      <div id="shelfEdit"></div>
+      <p id="editMsg" class="msg"></p>
+    </details>
+  </section>
+
+  <section class="panel">
+    <p class="label">Sicherung</p>
+    <p class="muted small" style="margin-top:0">Alles wird nur in diesem Browser gespeichert. Mit einer Sicherungsdatei kannst du die Daten aufheben oder auf ein anderes Gerät (z. B. Handy im Keller) mitnehmen.</p>
+    <div class="row">
+      <button class="btn" data-act="export">⬇️ Sicherung herunterladen</button>
+      <button class="btn" data-act="import">⬆️ Sicherung laden</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <span id="backupMsg"></span>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ---------- Grundlagen ----------
+  const WALLS = {
+    L: { name: 'Linke Wand', order: 'von der Tür nach hinten' },
+    B: { name: 'Hintere Wand', order: 'von links nach rechts' },
+    R: { name: 'Rechte Wand', order: 'von hinten zur Tür' },
+  };
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { localStorage.setItem(k, JSON.stringify(v)); },
+  };
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
+  const range = n => Array.from({ length: n }, (_, i) => i + 1);
+
+  function defaults() {
+    const mk = (code, wall) => ({ id: uid(), code, name: '', wall, levels: 4, cols: 3 });
+    return {
+      shelves: [mk('A', 'L'), mk('B', 'L'), mk('C', 'B'), mk('D', 'B'), mk('E', 'B'), mk('F', 'R'), mk('G', 'R')],
+      items: [],
+    };
+  }
+
+  // data.shelves: [{ id, code, name, wall: L|B|R, levels, cols }]
+  // data.items:   [{ id, n: Name, note, s: shelfId, l: Etage (1 = unten), c: Fach (1 = links), t: ISO-Datum }]
+  let data = store.get('kl-data', null) || defaults();
+  const save = () => store.set('kl-data', data);
+
+  const state = {
+    sel: data.shelves[0]?.id || null, // gewähltes Regal
+    fach: null,                         // { l, c } im gewählten Regal
+    q: '',
+    moving: null,                       // Item-ID, die gerade verschoben wird
+    confirm: null,                      // Zwei-Klick-Bestätigung
+    flash: null,                        // "shelfId|l|c" kurz aufleuchten lassen
+  };
+
+  const shelfById = id => data.shelves.find(s => s.id === id);
+  const itemsAt = (s, l, c) => data.items.filter(it => it.s === s && it.l === l && it.c === c);
+  const fachCode = (sh, l, c) => `${sh.code}${l}·${c}`;
+  const shelfTitle = sh => `Regal ${sh.code}` + (sh.name ? ` „${sh.name}“` : '');
+  const dateDE = iso => iso ? new Date(iso).toLocaleDateString('de-DE') : '';
+
+  // ---------- Suche ----------
+  const queryWords = () => norm(state.q).split(/\s+/).filter(Boolean);
+  function matches(it, words) {
+    const sh = shelfById(it.s);
+    const hay = norm(`${it.n} ${it.note || ''} ${sh?.name || ''}`);
+    return words.every(w => hay.includes(w));
+  }
+  // Hebt Suchwörter hervor, auch wenn Umlaute/Groß-Klein abweichen
+  function hl(text, words) {
+    text = String(text ?? '');
+    if (!words.length) return esc(text);
+    const chars = [...text];
+    let ns = '';
+    const map = [];
+    chars.forEach((ch, i) => { const n = norm(ch); for (let k = 0; k < n.length; k++) map.push(i); ns += n; });
+    const mark = new Array(chars.length).fill(false);
+    words.forEach(w => {
+      let p = 0;
+      while ((p = ns.indexOf(w, p)) > -1) { for (let k = p; k < p + w.length; k++) mark[map[k]] = true; p += w.length; }
+    });
+    let out = '', open = false;
+    chars.forEach((ch, i) => {
+      if (mark[i] && !open) { out += '<mark>'; open = true; }
+      if (!mark[i] && open) { out += '</mark>'; open = false; }
+      out += esc(ch);
+    });
+    return open ? out + '</mark>' : out;
+  }
+
+  function hitRow(it, words) {
+    const sh = shelfById(it.s);
+    const where = `${esc(shelfTitle(sh))} · Etage ${it.l} · Fach ${it.c}`;
+    const note = it.note ? `${hl(it.note, words)} · ` : '';
+    return `<button class="hitrow" data-act="goto" data-id="${it.id}">
+      <span class="loc">${esc(fachCode(sh, it.l, it.c))}</span>
+      <span><b>${hl(it.n, words)}</b><small>${note}${where}</small></span>
+    </button>`;
+  }
+
+  function resultsHTML(hits, words) {
+    if (!words.length) {
+      const recent = [...data.items].sort((a, b) => (b.t || '').localeCompare(a.t || '')).slice(0, 5);
+      if (!recent.length) return `<p class="muted small" style="margin:0">Noch nichts eingetragen. Tipp unten im Grundriss ein Regal an, dann ein Fach – und trag ein, was drin liegt.</p>`;
+      return `<p class="label">Zuletzt eingelagert</p><div class="hitlist">${recent.map(it => hitRow(it, [])).join('')}</div>`;
+    }
+    if (!hits.length) return `<p class="muted" style="margin:0">Nichts gefunden zu „${esc(state.q)}“. Vielleicht anders benannt? Probier ein kürzeres Wort.</p>`;
+    const shown = hits.slice(0, 60);
+    return `<p class="label">${hits.length} Treffer${hits.length > 1 ? ' – im Grundriss gelb markiert' : ''}</p>
+      <div class="hitlist">${shown.map(it => hitRow(it, words)).join('')}</div>
+      ${hits.length > shown.length ? `<p class="muted small">… und ${hits.length - shown.length} weitere. Suche genauer eingrenzen.</p>` : ''}`;
+  }
+
+  // ---------- Grundriss (Draufsicht) ----------
+  function planSVG(hitShelves, searching) {
+    const W = 640, H = 420, P = 14, D = 54, G = 6, FRONT = 74;
+    const byWall = w => data.shelves.filter(s => s.wall === w);
+    // Regale einer Wand nach Fächeranzahl auf die Wandlänge verteilen
+    const lay = (list, len) => {
+      const tot = list.reduce((a, s) => a + s.cols, 0) || 1;
+      const u = (len - G * Math.max(0, list.length - 1)) / tot;
+      let pos = 0;
+      return list.map(s => { const r = { s, from: pos, len: s.cols * u }; pos += r.len + G; return r; });
+    };
+    const rects = [];
+    lay(byWall('B'), W - 2 * P).forEach(r => rects.push({ s: r.s, x: P + r.from, y: P, w: r.len, h: D, horiz: true }));
+    const sideTop = P + D + G, sideLen = H - P - FRONT - sideTop;
+    lay(byWall('L'), sideLen).forEach(r => rects.push({ s: r.s, x: P, y: sideTop + sideLen - r.from - r.len, w: D, h: r.len }));
+    lay(byWall('R'), sideLen).forEach(r => rects.push({ s: r.s, x: W - P - D, y: sideTop + r.from, w: D, h: r.len }));
+
+    const dx = W / 2;
+    let svg = `<svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Grundriss des Kellerraums mit Regalen">
+      <rect x="${P}" y="${P}" width="${W - 2 * P}" height="${H - 2 * P}" fill="#f4f8fb"/>
+      <path d="M${dx - 42} ${H - P} H${P} V${P} H${W - P} V${H - P} H${dx + 42}" fill="none" stroke="#1a3a5c" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M${dx - 42} ${H - P} V${H - P - 84} M${dx - 42} ${H - P - 84} A84 84 0 0 1 ${dx + 42} ${H - P}" fill="none" stroke="#4a6680" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="${dx}" y="${H + 14}" text-anchor="middle" font-size="13" fill="#4a6680">▲ Eingang</text>
+      <text x="${dx}" y="${H / 2 - 4}" text-anchor="middle" font-size="15" fill="#9db3c8" font-weight="600">Großer Kellerraum</text>
+      <text x="${dx}" y="${H / 2 + 16}" text-anchor="middle" font-size="12" fill="#9db3c8">Regal antippen für die Fächer</text>`;
+
+    rects.forEach(r => {
+      const sh = r.s;
+      const n = data.items.filter(it => it.s === sh.id).length;
+      const cls = ['pshelf', sh.id === state.sel ? 'sel' : '', hitShelves.has(sh.id) ? 'hit' : '', searching && !hitShelves.has(sh.id) ? 'dim' : ''].join(' ');
+      const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      let g = `<g class="${cls}" data-shelf="${sh.id}" tabindex="0" role="button" aria-label="${esc(shelfTitle(sh))}, ${n} Sachen">
+        <title>${esc(shelfTitle(sh))} – ${WALLS[sh.wall].name}, ${sh.levels} Etagen × ${sh.cols} Fächer, ${n} Sachen</title>
+        <rect class="body" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"/>`;
+      // Fachteilungen andeuten
+      for (let i = 1; i < sh.cols; i++) {
+        g += r.horiz
+          ? `<line x1="${r.x + r.w * i / sh.cols}" y1="${r.y + 4}" x2="${r.x + r.w * i / sh.cols}" y2="${r.y + r.h - 4}"/>`
+          : `<line x1="${r.x + 4}" y1="${r.y + r.h * i / sh.cols}" x2="${r.x + r.w - 4}" y2="${r.y + r.h * i / sh.cols}"/>`;
+      }
+      if (r.horiz) {
+        const maxChars = Math.floor((r.w - 10) / 6.5);
+        const nm = sh.name && maxChars > 3 ? (sh.name.length > maxChars ? sh.name.slice(0, maxChars - 1) + '…' : sh.name) : '';
+        g += `<text class="code" x="${cx}" y="${nm ? cy - 2 : cy + 7}" text-anchor="middle">${esc(sh.code)}</text>`;
+        if (nm) g += `<text class="nm" x="${cx}" y="${cy + 15}" text-anchor="middle">${esc(nm)}</text>`;
+        if (n) g += `<g class="badge"><circle cx="${r.x + r.w - 12}" cy="${r.y + 12}" r="9"/><text x="${r.x + r.w - 12}" y="${r.y + 16}" text-anchor="middle">${n}</text></g>`;
+      } else {
+        g += `<text class="code" x="${cx}" y="${r.y + 26}" text-anchor="middle">${esc(sh.code)}</text>`;
+        const room = r.h - 34 - (n ? 26 : 6);
+        const maxChars = Math.floor(room / 6.5);
+        if (sh.name && maxChars > 3) {
+          const nm = sh.name.length > maxChars ? sh.name.slice(0, maxChars - 1) + '…' : sh.name;
+          const my = r.y + 34 + room / 2;
+          g += `<text class="nm" x="${cx + 4}" y="${my}" text-anchor="middle" transform="rotate(-90 ${cx + 4} ${my})">${esc(nm)}</text>`;
+        }
+        if (n) g += `<g class="badge"><circle cx="${cx}" cy="${r.y + r.h - 14}" r="9"/><text x="${cx}" y="${r.y + r.h - 10}" text-anchor="middle">${n}</text></g>`;
+      }
+      svg += g + '</g>';
+    });
+
+    if (!data.shelves.length) svg += `<text x="${dx}" y="${H / 2 + 40}" text-anchor="middle" font-size="13" fill="#c0392b">Noch keine Regale – unten unter „Regale einrichten“ anlegen.</text>`;
+    return svg + '</svg>';
+  }
+
+  // ---------- Regal von vorne ----------
+  function rackHTML(sh, hitFach, hitIds) {
+    if (!sh) return `<p class="muted" style="margin:0">Kein Regal gewählt.</p>`;
+    const n = data.items.filter(it => it.s === sh.id).length;
+    let h = '';
+    if (state.moving) {
+      const it = data.items.find(x => x.id === state.moving);
+      h += `<div class="movebar"><span>📦 <b>${esc(it?.n)}</b> verschieben: Ziel-Fach anklicken – auch in einem anderen Regal (oben im Grundriss wählen).</span>
+        <button class="btn mini" data-act="cancelMove">Abbrechen</button></div>`;
+    }
+    h += `<div class="rackhead"><h2>${esc(shelfTitle(sh))}</h2>
+      <span class="muted small">${WALLS[sh.wall].name} · ${sh.levels} Etagen × ${sh.cols} Fächer · ${n} ${n === 1 ? 'Sache' : 'Sachen'}</span></div>`;
+    h += `<div class="rack" style="grid-template-columns: 22px repeat(${sh.cols}, minmax(0, 1fr))">`;
+    h += '<div></div>' + range(sh.cols).map(c => `<div class="colhead">Fach ${c}</div>`).join('');
+    for (let l = sh.levels; l >= 1; l--) {
+      h += `<div class="lvl">Etage ${l}</div>`;
+      for (let c = 1; c <= sh.cols; c++) {
+        const its = itemsAt(sh.id, l, c);
+        const key = `${sh.id}|${l}|${c}`;
+        const cls = ['fach',
+          its.length ? '' : 'empty',
+          state.fach && state.fach.l === l && state.fach.c === c ? 'sel' : '',
+          hitFach.has(key) ? 'hit' : '',
+          state.flash === key ? 'flash' : ''].join(' ');
+        const chips = its.slice(0, 4).map(it => `<span class="chip ${hitIds.has(it.id) ? 'hit' : ''}">${esc(it.n)}</span>`).join('')
+          + (its.length > 4 ? `<span class="chip more">+${its.length - 4} weitere</span>` : '');
+        h += `<button class="${cls}" data-fach="${l}|${c}" aria-label="Fach ${esc(fachCode(sh, l, c))}, ${its.length} Sachen">
+          <span class="fcode">${esc(fachCode(sh, l, c))}</span>${chips}</button>`;
+      }
+    }
+    h += '</div><p class="muted small" style="margin:8px 0 0">Etage 1 ist ganz unten, Fach 1 ganz links. Fach anklicken, um zu sehen oder einzutragen, was drin liegt.</p>';
+    return h;
+  }
+
+  // ---------- Inhalt des gewählten Fachs ----------
+  function fachHTML(sh, words) {
+    if (!sh || !state.fach) return `<p class="muted" style="margin:0 0 10px">👆 Fach im Regal oben anklicken – dann kannst du hier eintragen, was drin liegt.</p>`;
+    const { l, c } = state.fach;
+    const its = itemsAt(sh.id, l, c);
+    let h = `<div class="fachtitle"><span class="loc">${esc(fachCode(sh, l, c))}</span>
+      <h2>${esc(shelfTitle(sh))} · Etage ${l} · Fach ${c}</h2></div>`;
+    if (!its.length) return h + `<p class="muted" style="margin:0 0 10px">Noch leer.</p>`;
+    h += '<ul class="items">' + its.map(it => {
+      const armed = state.confirm === 'del:' + it.id;
+      return `<li class="${state.moving === it.id ? 'moving' : ''}">
+        <span class="what"><b>${hl(it.n, words)}</b>${it.note || it.t ? `<small>${hl(it.note || '', words)}${it.note && it.t ? ' · ' : ''}${it.t ? 'eingetragen am ' + dateDE(it.t) : ''}</small>` : ''}</span>
+        <button class="btn mini" data-act="move" data-id="${it.id}">Verschieben</button>
+        <button class="btn mini danger ${armed ? 'armed' : ''}" data-act="del" data-id="${it.id}">${armed ? 'Wirklich entfernen?' : 'Entfernen'}</button>
+      </li>`;
+    }).join('') + '</ul>';
+    return h;
+  }
+
+  // ---------- Regale einrichten ----------
+  function editHTML() {
+    let h = '';
+    Object.entries(WALLS).forEach(([w, info]) => {
+      const list = data.shelves.filter(s => s.wall === w);
+      h += `<div class="wallgroup"><p class="label">${info.name} <span style="text-transform:none;letter-spacing:0;font-weight:400">(${info.order})</span></p>`;
+      if (list.length) h += `<div class="erow head"><span>Code</span><span>Name / Inhalt grob</span><span>Wand</span><span>Etagen</span><span>Fächer</span><span></span></div>`;
+      list.forEach((sh, i) => {
+        const n = data.items.filter(it => it.s === sh.id).length;
+        const armed = state.confirm === 'shelf:' + sh.id;
+        h += `<div class="erow">
+          <input type="text" maxlength="3" value="${esc(sh.code)}" data-f="code" data-id="${sh.id}" aria-label="Code">
+          <input type="text" value="${esc(sh.name)}" placeholder="z. B. Werkzeug" data-f="name" data-id="${sh.id}" aria-label="Name">
+          <select data-f="wall" data-id="${sh.id}" aria-label="Wand">${Object.entries(WALLS).map(([k, v]) => `<option value="${k}" ${k === sh.wall ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
+          <input type="number" min="1" max="12" value="${sh.levels}" data-f="levels" data-id="${sh.id}" aria-label="Etagen">
+          <input type="number" min="1" max="10" value="${sh.cols}" data-f="cols" data-id="${sh.id}" aria-label="Fächer">
+          <span class="acts">
+            <button class="btn mini" data-act="up" data-id="${sh.id}" ${i === 0 ? 'disabled' : ''} title="nach vorne in der Reihenfolge">↑</button>
+            <button class="btn mini" data-act="down" data-id="${sh.id}" ${i === list.length - 1 ? 'disabled' : ''} title="nach hinten in der Reihenfolge">↓</button>
+            <button class="btn mini danger ${armed ? 'armed' : ''}" data-act="delShelf" data-id="${sh.id}">${armed ? (n ? `Mit ${n} Sachen löschen?` : 'Wirklich?') : '✕'}</button>
+          </span></div>`;
+      });
+      h += `<button class="btn mini" data-act="addShelf" data-wall="${w}">+ Regal an der ${info.name}</button></div>`;
+    });
+    return h;
+  }
+
+  // ---------- Rendern ----------
+  function render(withEdit = false) {
+    if (!shelfById(state.sel)) { state.sel = data.shelves[0]?.id || null; state.fach = null; }
+    const sh = shelfById(state.sel);
+    if (sh && state.fach && (state.fach.l > sh.levels || state.fach.c > sh.cols)) state.fach = null;
+
+    const words = queryWords();
+    const hits = words.length ? data.items.filter(it => matches(it, words)) : [];
+    const hitShelves = new Set(hits.map(it => it.s));
+    const hitFach = new Set(hits.map(it => `${it.s}|${it.l}|${it.c}`));
+    const hitIds = new Set(hits.map(it => it.id));
+
+    const fachCount = data.shelves.reduce((a, s) => a + s.levels * s.cols, 0);
+    const used = new Set(data.items.map(it => `${it.s}|${it.l}|${it.c}`)).size;
+    $('#stats').textContent = `${data.items.length} ${data.items.length === 1 ? 'Sache' : 'Sachen'} in ${used} von ${fachCount} Fächern · ${data.shelves.length} Regale`;
+    $('#results').innerHTML = resultsHTML(hits, words);
+    $('#plan').innerHTML = planSVG(hitShelves, words.length > 0);
+    $('#rack').innerHTML = rackHTML(sh, hitFach, hitIds);
+    $('#fach').innerHTML = fachHTML(sh, words);
+    $('#addForm').hidden = !(sh && state.fach);
+    if (withEdit) $('#shelfEdit').innerHTML = editHTML();
+    state.flash = null;
+  }
+
+  function goto(it, scroll = true) {
+    state.sel = it.s;
+    state.fach = { l: it.l, c: it.c };
+    state.flash = `${it.s}|${it.l}|${it.c}`;
+    render();
+    if (scroll) $('#rackPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function nextCode() {
+    const used = new Set(data.shelves.map(s => s.code.toUpperCase()));
+    for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if (!used.has(ch)) return ch;
+    let i = 1; while (used.has('R' + i)) i++; return 'R' + i;
+  }
+
+  // ---------- Ereignisse ----------
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-act], [data-shelf], [data-fach]');
+    const prevConfirm = state.confirm;
+    state.confirm = null;
+    if (!t) { if (prevConfirm) render(true); return; }
+
+    if (t.dataset.shelf) {
+      if (state.sel !== t.dataset.shelf) { state.sel = t.dataset.shelf; state.fach = null; }
+      render(!!prevConfirm);
+      if (window.innerWidth < 760) $('#rackPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (t.dataset.fach) {
+      const [l, c] = t.dataset.fach.split('|').map(Number);
+      $('#addMsg').textContent = '';
+      if (state.moving) {
+        const it = data.items.find(x => x.id === state.moving);
+        state.moving = null;
+        if (it) { it.s = state.sel; it.l = l; it.c = c; save(); }
+        $('#addMsg').textContent = it ? `„${it.n}“ liegt jetzt in ${fachCode(shelfById(state.sel), l, c)}.` : '';
+      }
+      state.fach = { l, c };
+      state.flash = `${state.sel}|${l}|${c}`;
+      render(!!prevConfirm);
+      return;
+    }
+
+    const id = t.dataset.id;
+    switch (t.dataset.act) {
+      case 'goto': { const it = data.items.find(x => x.id === id); if (it) goto(it); return; }
+      case 'move': state.moving = state.moving === id ? null : id; render(); return;
+      case 'cancelMove': state.moving = null; render(); return;
+      case 'del':
+        if (prevConfirm === 'del:' + id) {
+          data.items = data.items.filter(x => x.id !== id);
+          if (state.moving === id) state.moving = null;
+          save();
+        } else state.confirm = 'del:' + id;
+        render();
+        return;
+      case 'addShelf': {
+        const sh = { id: uid(), code: nextCode(), name: '', wall: t.dataset.wall, levels: 4, cols: 3 };
+        data.shelves.push(sh);
+        state.sel = sh.id; state.fach = null;
+        save(); render(true);
+        return;
+      }
+      case 'up': case 'down': {
+        const sh = shelfById(id);
+        const same = data.shelves.filter(s => s.wall === sh.wall);
+        const j = same.indexOf(sh) + (t.dataset.act === 'up' ? -1 : 1);
+        if (j < 0 || j >= same.length) return;
+        const a = data.shelves.indexOf(sh), b = data.shelves.indexOf(same[j]);
+        [data.shelves[a], data.shelves[b]] = [data.shelves[b], data.shelves[a]];
+        save(); render(true);
+        return;
+      }
+      case 'delShelf':
+        if (prevConfirm === 'shelf:' + id) {
+          data.shelves = data.shelves.filter(s => s.id !== id);
+          data.items = data.items.filter(it => it.s !== id);
+          save();
+        } else state.confirm = 'shelf:' + id;
+        render(true);
+        return;
+      case 'export': {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `kellerfinder-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        return;
+      }
+      case 'import': $('#importFile').click(); return;
+      case 'undoImport': {
+        const prev = store.get('kl-undo', null);
+        if (prev) { data = prev; save(); localStorage.removeItem('kl-undo'); }
+        $('#backupMsg').innerHTML = '<span class="msg ok">Alter Stand wiederhergestellt.</span>';
+        render(true);
+        return;
+      }
+    }
+    if (prevConfirm) render(true);
+  });
+
+  // Regale per Tastatur im Grundriss wählen
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-shelf]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    if (e.key === 'Escape' && (state.moving || state.confirm)) { state.moving = null; state.confirm = null; render(true); }
+  });
+
+  $('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
+  $('#q').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const words = queryWords();
+    const first = words.length && data.items.find(it => matches(it, words));
+    if (first) goto(first);
+  });
+
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const sh = shelfById(state.sel);
+    if (!sh || !state.fach) return;
+    const names = $('#what').value.split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+    if (!names.length) { $('#what').focus(); return; }
+    const note = $('#note').value.trim();
+    const t = new Date().toISOString();
+    names.forEach(n => data.items.push({ id: uid(), n, note, s: sh.id, l: state.fach.l, c: state.fach.c, t }));
+    save();
+    $('#what').value = ''; $('#note').value = '';
+    $('#addMsg').textContent = `${names.length === 1 ? `„${names[0]}“` : names.length + ' Sachen'} eingelagert in ${fachCode(sh, state.fach.l, state.fach.c)}.`;
+    state.flash = `${sh.id}|${state.fach.l}|${state.fach.c}`;
+    render();
+    $('#what').focus();
+  });
+
+  // Änderungen an den Regalen
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (el.id === 'importFile') return importFile(el);
+    const f = el.dataset.f;
+    if (!f) return;
+    const sh = shelfById(el.dataset.id);
+    if (!sh) return;
+    const msg = $('#editMsg');
+    msg.textContent = '';
+    if (f === 'code') {
+      const v = el.value.trim().toUpperCase();
+      if (!v || data.shelves.some(s => s !== sh && s.code.toUpperCase() === v)) {
+        msg.textContent = v ? `Den Code „${v}“ gibt es schon.` : 'Der Code darf nicht leer sein.';
+        el.value = sh.code; return;
+      }
+      sh.code = v; el.value = v;
+      save(); render();
+      return;
+    }
+    if (f === 'name') { sh.name = el.value.trim(); save(); render(); return; }
+    if (f === 'wall') { sh.wall = el.value; save(); render(true); return; }
+    if (f === 'levels' || f === 'cols') {
+      const max = f === 'levels' ? 12 : 10;
+      const v = Math.min(max, Math.max(1, parseInt(el.value, 10) || 1));
+      const key = f === 'levels' ? 'l' : 'c';
+      const blocked = data.items.filter(it => it.s === sh.id && it[key] > v);
+      if (blocked.length) {
+        msg.textContent = `In ${f === 'levels' ? 'den oberen Etagen' : 'den rechten Fächern'} von Regal ${sh.code} liegen noch ${blocked.length} Sachen (z. B. „${blocked[0].n}“) – erst umräumen.`;
+        el.value = sh[f]; return;
+      }
+      sh[f] = v; el.value = v;
+      save(); render();
+    }
+  });
+
+  function importFile(input) {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const d = JSON.parse(reader.result);
+        if (!Array.isArray(d.shelves) || !Array.isArray(d.items)) throw new Error('Format');
+        store.set('kl-undo', data);
+        data = d; save();
+        state.fach = null; state.moving = null;
+        $('#backupMsg').innerHTML = `<span class="msg ok">Geladen: ${d.items.length} Sachen in ${d.shelves.length} Regalen.</span> <button class="btn mini" data-act="undoImport">Rückgängig</button>`;
+        render(true);
+      } catch {
+        $('#backupMsg').innerHTML = '<span class="msg">Das ist keine gültige Kellerfinder-Sicherung.</span>';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  render(true);
+</script>
+</body>
+</html>
